@@ -18,6 +18,8 @@ public interface CompraRepository extends JpaRepository<Compra, Long> {
 
     List<Compra> findByEstadoInOrderByFechaAsc(Collection<EstadoCompra> estados);
 
+    long countByEstadoIn(Collection<EstadoCompra> estados);
+
     /** Bloquea la orden mientras se registra una recepción, para no recibir dos veces lo mismo. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from Compra c where c.idCompra = :id")

@@ -57,7 +57,13 @@
   </th:block>
 
   <div class="botonera">
-    <a th:if="${pedido.modificable}" th:href="@{${base} + '/' + ${pedido.idPedido} + '/editar'}" class="btn btn-boya">Modificar pedido</a>
+    <form th:if="${pedido.modificable and #strings.startsWith(base, '/caja')}" class="d-inline"
+          th:action="@{/caja/pedidos/{id}/cobrar(id=${pedido.idPedido})}" method="post">
+      <button type="submit" class="btn btn-boya">Cobrar en caja</button>
+    </form>
+    <a th:if="${pedido.modificable}" th:href="@{${base} + '/' + ${pedido.idPedido} + '/editar'}"
+       class="btn" th:classappend="${#strings.startsWith(base, '/caja')} ? 'btn-outline-tinta' : 'btn-boya'">Modificar pedido</a>
+    <a th:href="@{${base} + '/' + ${pedido.idPedido} + '/pdf'}" class="btn btn-outline-tinta">Comprobante<span class="tipo-archivo">PDF</span></a>
     <a th:href="${#strings.startsWith(base, '/caja')} ? @{/caja/pedidos} : @{/cliente}" class="btn btn-outline-tinta">Volver</a>
   </div>
 </main>

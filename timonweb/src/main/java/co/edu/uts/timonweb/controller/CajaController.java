@@ -1,9 +1,15 @@
 package co.edu.uts.timonweb.controller;
 
+import co.edu.uts.timonweb.exportacion.Documentos;
+import co.edu.uts.timonweb.exportacion.PdfDocumentos;
 import co.edu.uts.timonweb.form.CarritoVenta;
 import co.edu.uts.timonweb.model.Devolucion;
 import co.edu.uts.timonweb.model.DevolucionDetalle;
+import co.edu.uts.timonweb.model.EstadoPedido;
 import co.edu.uts.timonweb.model.EstadoTurno;
+import co.edu.uts.timonweb.model.PedidoCliente;
+import co.edu.uts.timonweb.model.PedidoDetalle;
+import co.edu.uts.timonweb.model.Rol;
 import co.edu.uts.timonweb.model.MovimientoInventario;
 import co.edu.uts.timonweb.model.Producto;
 import co.edu.uts.timonweb.model.ReglaNegocioException;
@@ -14,11 +20,14 @@ import co.edu.uts.timonweb.model.Venta;
 import co.edu.uts.timonweb.model.VentaDetalle;
 import co.edu.uts.timonweb.repository.DevolucionRepository;
 import co.edu.uts.timonweb.repository.MovimientoInventarioRepository;
+import co.edu.uts.timonweb.repository.PedidoClienteRepository;
 import co.edu.uts.timonweb.repository.ProductoRepository;
 import co.edu.uts.timonweb.repository.TurnoCajaRepository;
 import co.edu.uts.timonweb.repository.UsuarioRepository;
 import co.edu.uts.timonweb.repository.VentaRepository;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -48,23 +57,27 @@ public class CajaController {
 
     static final BigDecimal BASE_MAXIMA = new BigDecimal("5000000");
     static final int MAX_LINEA = 999;
+    /** Atributo de sesión: id del pedido web que se está cobrando en la caja. */
+    static final String PEDIDO_EN_CAJA = "pedidoEnCaja";
 
     private final TurnoCajaRepository turnos;
     private final VentaRepository ventas;
     private final DevolucionRepository devoluciones;
     private final ProductoRepository productos;
     private final MovimientoInventarioRepository movimientos;
+    private final PedidoClienteRepository pedidos;
     private final UsuarioRepository usuarios;
     private final TransactionTemplate tx;
 
     public CajaController(TurnoCajaRepository turnos, VentaRepository ventas, DevolucionRepository devoluciones,
                           ProductoRepository productos, MovimientoInventarioRepository movimientos,
-                          UsuarioRepository usuarios, TransactionTemplate tx) {
+                          PedidoClienteRepository pedidos, UsuarioRepository usuarios, TransactionTemplate tx) {
         this.turnos = turnos;
         this.ventas = ventas;
         this.devoluciones = devoluciones;
         this.productos = productos;
         this.movimientos = movimientos;
+        this.pedidos = pedidos;
         this.usuarios = usuarios;
         this.tx = tx;
     }
@@ -97,28 +110,52 @@ public class CajaController {
         return "redirect:/caja";
     }
 
+    /** SDD-24: cierre con arqueo. Si el contado no cuadra con el esperado, la nota es obligatoria. */
     @PostMapping("/caja/turno/cerrar")
-    public String cerrarTurno(@RequestParam(defaultValue = "") String contado, Authentication auth,
-                              HttpSession sesion, RedirectAttributes aviso) {
+    public String cerrarTurno(@RequestParam(defaultValue = "") String contado, @RequestParam(defaultValue = "") String nota,
+                              Authentication auth, HttpSession sesion, RedirectAttributes aviso) {
         Usuario cajero = Filtros.usuarioActual(usuarios, auth);
         Optional<TurnoCaja> abierto = turnoAbierto(cajero);
         BigDecimal monto = Filtros.pesos(contado);
+        String n = nota.trim();
         if (abierto.isEmpty()) {
             aviso.addFlashAttribute("error", "No tienes un turno abierto.");
         } else if (contado.isBlank() || monto.signum() < 0) {
             aviso.addFlashAttribute("error", "Escribe el efectivo que contaste en la caja.");
+        } else if (n.length() > 300) {
+            aviso.addFlashAttribute("error", "La nota no puede pasar de 300 caracteres.");
         } else {
             TurnoCaja t = abierto.get();
             BigDecimal esperado = efectivoEsperado(t);
-            t.cerrar(esperado, monto);
+            try {
+                t.cerrar(esperado, monto, n);
+            } catch (ReglaNegocioException e) {
+                aviso.addFlashAttribute("error", "Esperado $" + Formato.pesos(esperado) + " y contaste $" + Formato.pesos(monto)
+                        + ". " + e.getMessage());
+                aviso.addFlashAttribute("contadoPrevio", contado);
+                return "redirect:/caja";
+            }
             turnos.save(t);
             carrito(sesion).vaciar();
+            sesion.removeAttribute(PEDIDO_EN_CAJA);
             BigDecimal dif = t.getDiferencia();
             aviso.addFlashAttribute("aviso", "Turno cerrado. Esperado $" + Formato.pesos(esperado) + ", contado $"
                     + Formato.pesos(monto) + (dif.signum() == 0 ? ": la caja cuadra."
                     : dif.signum() > 0 ? ": sobran $" + Formato.pesos(dif) + "." : ": faltan $" + Formato.pesos(dif.negate()) + "."));
+            aviso.addFlashAttribute("turnoCerrado", t.getIdTurno());
         }
         return "redirect:/caja";
+    }
+
+    /** SDD-24: arqueo del turno en PDF, con espacio para firmas. Solo el cajero del turno o un administrador. */
+    @GetMapping("/caja/turnos/{id}/pdf")
+    public ResponseEntity<byte[]> arqueoPdf(@PathVariable Long id, Authentication auth) {
+        TurnoCaja t = turnos.findById(id).orElseThrow(() -> Filtros.noEncontrado("El turno"));
+        if (!Filtros.tieneRol(auth, Rol.ADMIN) && !t.getCajero().getCorreo().equalsIgnoreCase(auth.getName())) {
+            throw Filtros.noEncontrado("El turno");
+        }
+        byte[] pdf = PdfDocumentos.arqueoTurno(t, ventas.findByTurnoOrderByFechaDesc(t), devoluciones.findByTurnoOrderByFechaDesc(t));
+        return Documentos.descarga(pdf, "Arqueo_turno_" + t.getIdTurno() + ".pdf", MediaType.APPLICATION_PDF);
     }
 
     // ---------- SDD-18 / SDD-19: punto de venta ----------
@@ -131,6 +168,10 @@ public class CajaController {
         }
         model.addAttribute("carrito", carrito(sesion));
         model.addAttribute("productos", productos.findVendibles());
+        Long idPedido = (Long) sesion.getAttribute(PEDIDO_EN_CAJA);
+        if (idPedido != null) {
+            pedidos.findById(idPedido).ifPresent(p -> model.addAttribute("pedidoEnCaja", p));
+        }
         return "caja/venta";
     }
 
@@ -171,6 +212,7 @@ public class CajaController {
     @PostMapping("/caja/venta/vaciar")
     public String vaciar(HttpSession sesion) {
         carrito(sesion).vaciar();
+        sesion.removeAttribute(PEDIDO_EN_CAJA);
         return "redirect:/caja/venta";
     }
 
@@ -192,6 +234,7 @@ public class CajaController {
             return "redirect:/caja/venta";
         }
         Usuario cajero = Filtros.usuarioActual(usuarios, auth);
+        Long idPedido = (Long) sesion.getAttribute(PEDIDO_EN_CAJA);
         try {
             Venta v = tx.execute(estado -> {
                 TurnoCaja turno = turnoAbierto(cajero)
@@ -217,9 +260,15 @@ public class CajaController {
                     movimientos.save(MovimientoInventario.registrar(s.getKey(), TipoMovimiento.SALIDA_VENTA,
                             -s.getValue(), cajero, venta.getNumero(), null));
                 }
+                // Si la venta era la entrega de un pedido web, el pedido queda ENTREGADO en la misma transacción.
+                if (idPedido != null) {
+                    pedidos.findById(idPedido).filter(PedidoCliente::isModificable)
+                            .ifPresent(p -> p.setEstado(EstadoPedido.ENTREGADO));
+                }
                 return venta;
             });
             c.vaciar();
+            sesion.removeAttribute(PEDIDO_EN_CAJA);
             aviso.addFlashAttribute("ventaNueva", true);
             return "redirect:/caja/ventas/" + v.getIdVenta();
         } catch (ReglaNegocioException e) {
@@ -245,6 +294,72 @@ public class CajaController {
         return "caja/venta-detalle";
     }
 
+    /** SDD-23: comprobante de la venta en PDF. */
+    @GetMapping("/caja/ventas/{id}/pdf")
+    public ResponseEntity<byte[]> ventaPdf(@PathVariable Long id) {
+        Venta v = ventas.findById(id).orElseThrow(() -> Filtros.noEncontrado("La venta"));
+        return Documentos.descarga(PdfDocumentos.comprobanteVenta(v), "Comprobante_" + v.getNumero() + ".pdf", MediaType.APPLICATION_PDF);
+    }
+
+    /**
+     * SDD-29: el Administrador anula una venta con motivo. La venta se conserva marcada ANULADA y el
+     * stock vuelve con movimientos REVERSION_VENTA en el kardex, todo en una sola transacción.
+     */
+    @PostMapping("/admin/ventas/{id}/anular")
+    public String anular(@PathVariable Long id, @RequestParam(defaultValue = "") String motivo,
+                         Authentication auth, RedirectAttributes aviso) {
+        String m = motivo.trim();
+        if (m.length() < 5 || m.length() > 300) {
+            aviso.addFlashAttribute("error", "Escribe el motivo de la anulación (entre 5 y 300 caracteres).");
+            return "redirect:/caja/ventas/" + id;
+        }
+        Usuario admin = Filtros.usuarioActual(usuarios, auth);
+        try {
+            Venta v = tx.execute(estado -> {
+                Venta venta = ventas.findParaActualizar(id).orElseThrow(() -> Filtros.noEncontrado("La venta"));
+                venta.anular(m, admin); // rechaza si ya está anulada o si tiene devoluciones
+                for (VentaDetalle d : venta.getDetalles()) {
+                    Producto p = productos.findParaActualizar(d.getProducto().getIdProducto()).orElseThrow();
+                    movimientos.save(MovimientoInventario.registrar(p, TipoMovimiento.REVERSION_VENTA, d.getCantidad(),
+                            admin, venta.getNumero(), "Anulación: " + m));
+                }
+                return venta;
+            });
+            int u = v.getTotalUnidades();
+            aviso.addFlashAttribute("aviso", "Venta " + v.getNumero() + " anulada. "
+                    + (u == 1 ? "La unidad volvió" : "Las " + u + " unidades volvieron")
+                    + " al inventario y la reversión quedó en el kardex.");
+        } catch (ReglaNegocioException e) {
+            aviso.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/caja/ventas/" + id;
+    }
+
+    /**
+     * Entrega de un pedido web: carga sus productos en la caja. Al cobrar la venta, el pedido
+     * queda ENTREGADO. Los precios y la disponibilidad se validan de nuevo al cobrar.
+     */
+    @PostMapping("/caja/pedidos/{id}/cobrar")
+    public String cobrarPedido(@PathVariable Long id, Authentication auth, HttpSession sesion, RedirectAttributes aviso) {
+        PedidoCliente p = pedidos.findById(id).orElseThrow(() -> Filtros.noEncontrado("El pedido"));
+        if (turnoAbierto(Filtros.usuarioActual(usuarios, auth)).isEmpty()) {
+            aviso.addFlashAttribute("error", "Para entregar un pedido, primero abre tu turno de caja.");
+            return "redirect:/caja/pedidos/" + id;
+        }
+        if (!p.isModificable()) {
+            aviso.addFlashAttribute("error", "El pedido " + p.getCodigo() + " ya está " + p.getEstado().getEtiqueta().toLowerCase() + ".");
+            return "redirect:/caja/pedidos/" + id;
+        }
+        CarritoVenta c = carrito(sesion);
+        c.vaciar();
+        for (PedidoDetalle d : p.getDetalles()) {
+            Producto prod = productos.findById(d.getProducto().getIdProducto()).orElseThrow();
+            c.agregar(prod, d.getCantidad());
+        }
+        sesion.setAttribute(PEDIDO_EN_CAJA, p.getIdPedido()); // la caja muestra el aviso del pedido en curso
+        return "redirect:/caja/venta";
+    }
+
     @GetMapping("/caja/ventas/buscar")
     public String buscarVenta(@RequestParam(defaultValue = "") String numero, RedirectAttributes aviso) {
         String n = numero.trim().toUpperCase();
@@ -265,7 +380,12 @@ public class CajaController {
             aviso.addFlashAttribute("error", "Para registrar una devolución, abre tu turno de caja: el reembolso sale del efectivo.");
             return "redirect:/caja/ventas/" + id;
         }
-        model.addAttribute("venta", ventas.findById(id).orElseThrow(() -> Filtros.noEncontrado("La venta")));
+        Venta v = ventas.findById(id).orElseThrow(() -> Filtros.noEncontrado("La venta"));
+        if (v.isAnulada()) {
+            aviso.addFlashAttribute("error", "La venta " + v.getNumero() + " está anulada: no admite devoluciones.");
+            return "redirect:/caja/ventas/" + id;
+        }
+        model.addAttribute("venta", v);
         return "caja/devolucion-form";
     }
 
@@ -296,6 +416,9 @@ public class CajaController {
                 TurnoCaja turno = turnoAbierto(cajero)
                         .orElseThrow(() -> new ReglaNegocioException("Tu turno de caja no está abierto."));
                 Venta venta = ventas.findParaActualizar(id).orElseThrow(() -> Filtros.noEncontrado("La venta"));
+                if (venta.isAnulada()) {
+                    throw new ReglaNegocioException("La venta " + venta.getNumero() + " está anulada: no admite devoluciones.");
+                }
                 Devolucion dev = new Devolucion(venta, turno, cajero, m);
                 for (VentaDetalle det : venta.getDetalles()) {
                     int[] u = unidades.getOrDefault(det.getIdDetalle(), new int[2]);
@@ -335,9 +458,12 @@ public class CajaController {
         return turnos.findFirstByCajeroAndEstado(cajero, EstadoTurno.ABIERTO);
     }
 
-    /** Efectivo que debería haber: base + efectivo neto de las ventas − reembolsos de devoluciones. */
+    /**
+     * Efectivo que debería haber: base + efectivo neto de las ventas − reembolsos de devoluciones.
+     * Las ventas anuladas no cuentan: al anular, el dinero se le devuelve al cliente.
+     */
     private BigDecimal efectivoEsperado(TurnoCaja t) {
-        BigDecimal ventasEfectivo = ventas.findByTurnoOrderByFechaDesc(t).stream()
+        BigDecimal ventasEfectivo = ventas.findByTurnoOrderByFechaDesc(t).stream().filter(v -> !v.isAnulada())
                 .map(Venta::getEfectivoNeto).reduce(BigDecimal.ZERO, BigDecimal::add);
         BigDecimal reembolsos = devoluciones.findByTurnoOrderByFechaDesc(t).stream()
                 .map(Devolucion::getReembolso).reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -349,7 +475,7 @@ public class CajaController {
         List<Devolucion> devs = devoluciones.findByTurnoOrderByFechaDesc(t);
         model.addAttribute("ventas", lista);
         model.addAttribute("devolucionesTurno", devs);
-        model.addAttribute("totalVendido", lista.stream().map(Venta::getTotal).reduce(BigDecimal.ZERO, BigDecimal::add));
+        model.addAttribute("totalVendido", lista.stream().filter(v -> !v.isAnulada()).map(Venta::getTotal).reduce(BigDecimal.ZERO, BigDecimal::add));
         model.addAttribute("totalReembolsado", devs.stream().map(Devolucion::getReembolso).reduce(BigDecimal.ZERO, BigDecimal::add));
         model.addAttribute("efectivoEsperado", efectivoEsperado(t));
     }

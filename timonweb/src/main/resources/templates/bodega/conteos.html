@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Conteos físicos', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-vista">
+    <p class="texto-suave">Cuenta los productos de una categoría. El sistema compara con su stock, ajusta las diferencias en el kardex y genera el acta en Word.</p>
+  </div>
+
+  <th:block th:replace="~{fragments/crud :: avisos}"></th:block>
+
+  <section class="bloque formulario">
+    <h2>Nuevo conteo</h2>
+    <form th:action="@{/bodega/conteos/nuevo}" method="get" class="row g-3 align-items-end">
+      <div class="col-sm">
+        <label for="categoria" class="form-label">Categoría a contar</label>
+        <select id="categoria" name="categoria" class="form-select" required>
+          <option value="">Elige una categoría</option>
+          <option th:each="c : ${categorias}" th:value="${c.idCategoria}" th:text="${c.nombre}">Granos y abarrotes</option>
+        </select>
+      </div>
+      <div class="col-sm-auto"><button type="submit" class="btn btn-boya">Empezar conteo</button></div>
+    </form>
+  </section>
+
+  <section class="bloque">
+    <h2>Conteos anteriores</h2>
+    <p class="texto-suave mb-0" th:if="${#lists.isEmpty(lista)}">Todavía no hay conteos registrados.</p>
+    <div class="table-responsive" th:unless="${#lists.isEmpty(lista)}">
+      <table class="table align-middle">
+        <thead><tr><th>Conteo</th><th>Categoría</th><th>Responsable</th><th class="text-end">Con diferencia</th><th></th></tr></thead>
+        <tbody>
+          <tr th:each="c : ${lista}">
+            <td><span th:text="${c.codigo}">CF-00001</span><br>
+                <small class="texto-suave" th:text="${#temporals.format(c.fecha, 'd MMM yyyy, h:mm a')}">18 nov</small></td>
+            <td th:text="${c.categoria.nombre}">Granos y abarrotes</td>
+            <td th:text="${c.responsable.nombreCompleto}">Bodeguero principal</td>
+            <td class="text-end" th:text="|${c.conDiferencia} de ${#lists.size(c.detalles)}|">2 de 5</td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-tinta" th:href="@{/bodega/conteos/{id}(id=${c.idConteo})}">Ver</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

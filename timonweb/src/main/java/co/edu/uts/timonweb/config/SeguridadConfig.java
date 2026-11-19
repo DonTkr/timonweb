@@ -29,6 +29,8 @@ public class SeguridadConfig {
                 .requestMatchers("/login", "/registro", "/recuperar", "/restablecer",
                         "/css/**", "/img/**", "/webjars/**", "/error").permitAll()
                 .requestMatchers("/admin/**").hasRole(Rol.ADMIN)
+                .requestMatchers("/reportes/inventario/**").hasAnyRole(Rol.BODEGUERO, Rol.ADMIN)
+                .requestMatchers("/reportes", "/reportes/**").hasRole(Rol.ADMIN)
                 .requestMatchers("/caja/**").hasAnyRole(Rol.CAJERO, Rol.ADMIN)
                 .requestMatchers("/bodega/**").hasAnyRole(Rol.BODEGUERO, Rol.ADMIN)
                 .requestMatchers("/compras/**").hasAnyRole(Rol.COMPRAS, Rol.ADMIN)

@@ -25,7 +25,7 @@
         <thead><tr><th>Venta</th><th>Hora</th><th class="text-end">Unidades</th><th class="text-end">Total</th><th></th></tr></thead>
         <tbody>
           <tr th:each="v : ${ventas}">
-            <td th:text="${v.numero}">V-000001</td>
+            <td><span th:text="${v.numero}">V-000001</span> <span class="pildora" th:if="${v.anulada}">Anulada</span></td>
             <td th:text="${#temporals.format(v.fecha, 'h:mm a')}">9:41 a. m.</td>
             <td class="text-end" th:text="${v.totalUnidades}">3</td>
             <td class="text-end"><span th:replace="~{fragments/formato :: pesos(${v.total})}"></span></td>

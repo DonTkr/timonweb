@@ -40,6 +40,10 @@ public class VentaDetalle {
     @Column(nullable = false)
     private int cantidadDevuelta = 0;
 
+    /** Costo de referencia del producto al vender: permite calcular el margen (SDD-25). */
+    @Column(precision = 12, scale = 2)
+    private BigDecimal costoUnitario;
+
     protected VentaDetalle() {
     }
 
@@ -48,11 +52,24 @@ public class VentaDetalle {
         this.cantidad = cantidad;
         this.precioUnitario = producto.getPrecioVenta();
         this.porcentajeIva = producto.getPorcentajeIva();
+        this.costoUnitario = producto.getCostoReferencia();
     }
 
     public BigDecimal getSubtotal() {
         return precioUnitario.multiply(BigDecimal.valueOf(cantidad));
     }
+
+    /** IVA contenido en el subtotal: subtotal − subtotal / (1 + tarifa). */
+    public BigDecimal getIva() {
+        if (porcentajeIva == null || porcentajeIva.signum() == 0) return BigDecimal.ZERO;
+        BigDecimal factor = BigDecimal.ONE.add(porcentajeIva.movePointLeft(2));
+        return getSubtotal().subtract(getSubtotal().divide(factor, 2, java.math.RoundingMode.HALF_UP));
+    }
+
+    /** Unidades que siguen en manos del cliente (vendidas menos devueltas). */
+    public int getCantidadNeta() { return cantidad - cantidadDevuelta; }
+
+    public BigDecimal getCostoUnitario() { return costoUnitario; }
 
     public int getDevolvible() {
         return cantidad - cantidadDevuelta;

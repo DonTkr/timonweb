@@ -1,6 +1,9 @@
 package co.edu.uts.timonweb.controller;
 
+import co.edu.uts.timonweb.exportacion.Documentos;
+import co.edu.uts.timonweb.exportacion.WordDocumentos;
 import co.edu.uts.timonweb.model.Compra;
+import org.springframework.http.ResponseEntity;
 import co.edu.uts.timonweb.model.CompraDetalle;
 import co.edu.uts.timonweb.model.Producto;
 import co.edu.uts.timonweb.model.Proveedor;
@@ -130,6 +133,13 @@ public class CompraController {
     public String ver(@PathVariable Long id, Model model) {
         model.addAttribute("compra", compras.findById(id).orElseThrow(() -> Filtros.noEncontrado("La orden")));
         return "compras/orden-detalle";
+    }
+
+    /** SDD-27: orden de compra en Word para enviar al proveedor. */
+    @GetMapping("/{id}/word")
+    public ResponseEntity<byte[]> word(@PathVariable Long id) {
+        Compra c = compras.findById(id).orElseThrow(() -> Filtros.noEncontrado("La orden"));
+        return Documentos.descarga(WordDocumentos.ordenCompra(c), "Orden_de_compra_" + c.getCodigo() + ".docx", Documentos.DOCX);
     }
 
     private String formulario(Proveedor pr, Map<Long, Integer> cantidades, Map<Long, String> costos,

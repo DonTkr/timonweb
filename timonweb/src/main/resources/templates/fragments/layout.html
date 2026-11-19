@@ -27,6 +27,9 @@
       <a th:href="@{/admin/usuarios}" th:classappend="${#strings.startsWith(rutaActual, '/admin/usuarios')} ? 'activo'">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.3-5.5 6.5-5.5s5.9 2 6.5 5.5"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.9.7 3.1 2.5 3.5 5.2"/></svg>
         Usuarios</a>
+      <a th:href="@{/reportes}" th:classappend="${#strings.startsWith(rutaActual, '/reportes')} ? 'activo'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7.5L19 8v12a.5.5 0 0 1-.5.5h-11A1.5 1.5 0 0 1 6 19V5a1.5 1.5 0 0 1 1-1.5z"/><path d="M14 3.5V8h5"/><path d="M9.5 17v-3M12.5 17v-5M15.5 17v-2"/></svg>
+        Reportes</a>
     </div>
 
     <div class="menu-grupo" sec:authorize="hasAnyRole('CAJERO','ADMIN')">
@@ -62,6 +65,9 @@
       <a th:href="@{/bodega/ajustes/nuevo}" th:classappend="${#strings.startsWith(rutaActual, '/bodega/ajustes')} ? 'activo'">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
         Ajustes</a>
+      <a th:href="@{/bodega/conteos}" th:classappend="${#strings.startsWith(rutaActual, '/bodega/conteos')} ? 'activo'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="m9 12 2 2 4-4"/></svg>
+        Conteos</a>
       <a th:href="@{/bodega/kardex}" th:classappend="${#strings.startsWith(rutaActual, '/bodega/kardex')} ? 'activo'">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5h16"/><path d="M7 16V11M12 16V6M17 16v-7"/></svg>
         Kardex</a>

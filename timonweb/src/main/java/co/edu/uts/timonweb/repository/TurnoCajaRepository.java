@@ -13,4 +13,6 @@ public interface TurnoCajaRepository extends JpaRepository<TurnoCaja, Long> {
     Optional<TurnoCaja> findFirstByCajeroAndEstado(Usuario cajero, EstadoTurno estado);
 
     List<TurnoCaja> findTop10ByCajeroOrderByFechaAperturaDesc(Usuario cajero);
+
+    List<TurnoCaja> findByEstadoOrderByFechaAperturaAsc(EstadoTurno estado);
 }

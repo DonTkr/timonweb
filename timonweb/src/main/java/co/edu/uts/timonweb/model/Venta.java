@@ -58,6 +58,19 @@ public class Venta {
     @Column(nullable = false, precision = 14, scale = 2)
     private BigDecimal cambio = BigDecimal.ZERO;
 
+    /** SDD-29: una venta anulada se conserva; su stock vuelve con movimientos REVERSION_VENTA. */
+    @Column(nullable = false)
+    private boolean anulada = false;
+
+    @Column(length = 300)
+    private String motivoAnulacion;
+
+    private LocalDateTime fechaAnulacion;
+
+    @ManyToOne
+    @JoinColumn(name = "id_anulada_por")
+    private Usuario anuladaPor;
+
     @OneToMany(mappedBy = "venta", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @Fetch(FetchMode.SUBSELECT)
     @OrderBy("idDetalle")
@@ -117,6 +130,41 @@ public class Venta {
     }
 
     public int getTotalUnidades() { return detalles.stream().mapToInt(VentaDetalle::getCantidad).sum(); }
+
+    /** Pagos de un medio (0 si no se usó). */
+    public BigDecimal pagadoCon(MedioPago medio) {
+        return pagos.stream().filter(p -> p.getMedio() == medio).map(PagoVenta::getMonto).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    /** Base gravable e IVA incluidos en el total, sumados línea por línea según su tarifa. */
+    public BigDecimal getIva() {
+        return detalles.stream().map(VentaDetalle::getIva).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public BigDecimal getBase() { return total.subtract(getIva()); }
+
+    public boolean isConDevoluciones() {
+        return detalles.stream().anyMatch(d -> d.getCantidadDevuelta() > 0);
+    }
+
+    public void anular(String motivo, Usuario quien) {
+        if (anulada) {
+            throw new ReglaNegocioException("La venta " + numero + " ya está anulada.");
+        }
+        if (isConDevoluciones()) {
+            throw new ReglaNegocioException("La venta " + numero + " tiene devoluciones: no se puede anular. "
+                    + "Registra la devolución de lo que falta.");
+        }
+        anulada = true;
+        motivoAnulacion = motivo;
+        fechaAnulacion = LocalDateTime.now();
+        anuladaPor = quien;
+    }
+
+    public boolean isAnulada() { return anulada; }
+    public String getMotivoAnulacion() { return motivoAnulacion; }
+    public LocalDateTime getFechaAnulacion() { return fechaAnulacion; }
+    public Usuario getAnuladaPor() { return anuladaPor; }
 
     private static BigDecimal cero(BigDecimal v) { return v == null || v.signum() < 0 ? BigDecimal.ZERO : v; }
 

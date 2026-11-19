@@ -3,12 +3,107 @@
       th:replace="~{fragments/layout :: layout('Panel general', ~{::main})}">
 <body>
 <main>
-  <div class="cifras">
-    <div><span class="cifra-valor" th:text="${totalProductos}">0</span><span class="cifra-texto">productos</span></div>
-    <div><span class="cifra-valor" th:text="${totalProveedores}">0</span><span class="cifra-texto">proveedores</span></div>
-    <div><span class="cifra-valor" th:text="${totalUsuarios}">0</span><span class="cifra-texto">usuarios</span></div>
+  <div class="encabezado-vista">
+    <p class="texto-suave" th:text="|Así va el minimercado hoy, ${#temporals.format(hoy, 'EEEE d ''de'' MMMM')}.|">Así va el minimercado hoy.</p>
+    <a th:href="@{/reportes}" class="btn btn-outline-tinta">Ver reportes</a>
   </div>
-  <section th:replace="~{fragments/tablas :: stockBajo(${stockBajo})}"></section>
+
+  <!-- Indicadores del día: cada uno sale de una consulta JPQL agregada -->
+  <div class="cifras">
+    <div>
+      <span class="cifra-valor"><span th:replace="~{fragments/formato :: pesos(${ventasHoy.total})}"></span></span>
+      <span class="cifra-texto">vendido hoy</span>
+      <span class="widget-detalle" th:text="|${ventasHoy.cantidad} ${ventasHoy.cantidad == 1 ? 'venta' : 'ventas'}, ${unidadesHoy} unidades. ${comparacion}.|">0 ventas</span>
+    </div>
+    <div>
+      <span class="cifra-valor"><span th:replace="~{fragments/formato :: pesos(${ticketHoy})}"></span></span>
+      <span class="cifra-texto">ticket promedio</span>
+      <span class="widget-detalle">Valor medio por venta de hoy.</span>
+    </div>
+    <a class="widget-enlace" th:href="@{/caja/pedidos}">
+      <div>
+        <span class="cifra-valor" th:text="${pedidosPendientes}">0</span>
+        <span class="cifra-texto">pedidos por entregar</span>
+        <span class="widget-detalle" th:text="${pedidosHoy == 0} ? 'Ninguno para recoger hoy.' : |${pedidosHoy} para recoger hoy.|">Ninguno para hoy.</span>
+      </div>
+    </a>
+    <a class="widget-enlace" th:href="@{/bodega/productos}">
+      <div>
+        <span class="cifra-valor" th:classappend="${!#lists.isEmpty(stockBajo)} ? 'stock-bajo'" th:text="${#lists.size(stockBajo)}">0</span>
+        <span class="cifra-texto">productos por reponer</span>
+        <span class="widget-detalle" th:text="|${comprasPorRecibir} ${comprasPorRecibir == 1 ? 'orden' : 'órdenes'} de compra por recibir.|">0 órdenes por recibir.</span>
+      </div>
+    </a>
+  </div>
+
+  <!-- Ventas de los últimos 7 días: una sola serie, sin leyenda; el título la nombra -->
+  <section class="bloque">
+    <div class="cabecera-bloque">
+      <h2>Ventas de los últimos 7 días</h2>
+      <span class="texto-suave" th:text="|${ventasSemana.cantidad} ventas por $${#numbers.formatDecimal(ventasSemana.total, 1, 'POINT', 0, 'COMMA')}|">0 ventas</span>
+    </div>
+    <div class="grafica" aria-hidden="true">
+      <div class="grafica-barras">
+        <div class="grafica-col" th:each="b : ${barras}">
+          <div class="grafica-barra" th:classappend="${b.altura == 0} ? 'vacia'"
+               th:style="|height: ${b.altura}%|">
+            <span class="grafica-tip">
+              <span th:text="|$${#numbers.formatDecimal(b.total, 1, 'POINT', 0, 'COMMA')}|">$0</span>
+              <small th:text="|${b.ventas} ${b.ventas == 1 ? 'venta' : 'ventas'}, ${#temporals.format(b.dia, 'd MMM')}|">0 ventas</small>
+            </span>
+          </div>
+          <span class="grafica-valor" th:if="${b.esHoy}" th:text="|$${#numbers.formatDecimal(b.total, 1, 'POINT', 0, 'COMMA')}|">$0</span>
+        </div>
+      </div>
+      <div class="grafica-dias">
+        <span th:each="b : ${barras}" th:classappend="${b.esHoy} ? 'hoy'" th:text="${b.etiqueta}">lun 16</span>
+      </div>
+    </div>
+    <!-- Misma información en tabla, para lectores de pantalla -->
+    <table class="visually-hidden">
+      <caption>Ventas de los últimos 7 días</caption>
+      <thead><tr><th>Día</th><th>Ventas</th><th>Total</th></tr></thead>
+      <tbody>
+        <tr th:each="b : ${barras}">
+          <td th:text="${#temporals.format(b.dia, 'EEEE d ''de'' MMMM')}">lunes</td>
+          <td th:text="${b.ventas}">0</td>
+          <td th:text="|$${#numbers.formatDecimal(b.total, 1, 'POINT', 0, 'COMMA')}|">$0</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <section class="bloque h-100">
+        <h2>Turnos abiertos</h2>
+        <p class="texto-suave mb-0" th:if="${#lists.isEmpty(turnosAbiertos)}">No hay cajas abiertas en este momento.</p>
+        <ul class="lista-valores" th:unless="${#lists.isEmpty(turnosAbiertos)}">
+          <li th:each="t : ${turnosAbiertos}">
+            <span><span th:text="${t.cajero.nombreCompleto}">Cajero de turno</span>
+              <small th:text="|Desde las ${#temporals.format(t.fechaApertura, 'h:mm a')} del ${#temporals.format(t.fechaApertura, 'd MMM')}|">Desde las 8:00 a. m.</small></span>
+            <span class="precio" th:text="|Base $${#numbers.formatDecimal(t.baseInicial, 1, 'POINT', 0, 'COMMA')}|">Base $100.000</span>
+          </li>
+        </ul>
+      </section>
+    </div>
+    <div class="col-lg-6">
+      <section class="bloque h-100">
+        <h2>Más vendidos esta semana</h2>
+        <p class="texto-suave mb-0" th:if="${#lists.isEmpty(masVendidos)}">Todavía no hay ventas esta semana.</p>
+        <ul class="lista-valores" th:unless="${#lists.isEmpty(masVendidos)}">
+          <li th:each="p : ${masVendidos}">
+            <span th:text="${p.nombre}">Arroz blanco 500 g</span>
+            <span><span class="precio" th:text="${p.unidades}">12</span> <span class="texto-suave">und.</span></span>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <div class="mt-4">
+    <section th:replace="~{fragments/tablas :: stockBajo(${stockBajo})}"></section>
+  </div>
 </main>
 </body>
 </html>

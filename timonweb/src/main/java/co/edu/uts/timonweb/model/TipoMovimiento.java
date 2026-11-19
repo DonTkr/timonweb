@@ -6,7 +6,10 @@ public enum TipoMovimiento {
     SALIDA_VENTA("Salida por venta"),
     ENTRADA_DEVOLUCION("Entrada por devolución"),
     AJUSTE_ENTRADA("Ajuste: entrada"),
-    AJUSTE_SALIDA("Ajuste: salida");
+    AJUSTE_SALIDA("Ajuste: salida"),
+    REVERSION_VENTA("Reversión por anulación de venta"),
+    CONTEO_ENTRADA("Conteo físico: sobrante"),
+    CONTEO_SALIDA("Conteo físico: faltante");
 
     private final String etiqueta;
 

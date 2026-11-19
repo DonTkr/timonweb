@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(|Conteo de ${categoria.nombre}|, ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-vista">
+    <p class="texto-suave">Conteo a ciegas: escribe lo que hay en la estantería sin mirar el sistema. Si un producto no tiene unidades, escribe 0.</p>
+  </div>
+
+  <th:block th:replace="~{fragments/crud :: avisos}"></th:block>
+
+  <form th:action="@{/bodega/conteos}" method="post" novalidate
+        data-confirmar="¿Registrar el conteo? Las diferencias se ajustarán en el inventario.">
+    <input type="hidden" name="idCategoria" th:value="${categoria.idCategoria}">
+    <section class="bloque">
+      <p class="texto-suave mb-0" th:if="${#lists.isEmpty(productos)}">Esta categoría no tiene productos activos.</p>
+      <div class="table-responsive" th:unless="${#lists.isEmpty(productos)}">
+        <table class="table align-middle">
+          <thead><tr><th>Código</th><th>Producto</th><th class="text-end">Unidades contadas</th></tr></thead>
+          <tbody>
+            <tr th:each="p : ${productos}">
+              <td th:text="${p.codigo}">7702511</td>
+              <td><label th:for="|cont_${p.idProducto}|" th:text="${p.nombre}">Arroz blanco 500 g</label></td>
+              <td class="text-end">
+                <input type="number" class="form-control campo-cantidad" inputmode="numeric" min="0" step="1" required
+                       th:id="|cont_${p.idProducto}|" th:name="|cont_${p.idProducto}|">
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="bloque formulario">
+      <label for="observacion" class="form-label">Observación <span class="texto-suave">(opcional, sale en el acta)</span></label>
+      <textarea id="observacion" name="observacion" class="form-control" rows="2" maxlength="300"
+                placeholder="Ej.: dos bultos con empaque roto en la estantería inferior"></textarea>
+    </section>
+
+    <div class="botonera">
+      <button type="submit" class="btn btn-boya" th:disabled="${#lists.isEmpty(productos)}">Registrar conteo</button>
+      <a th:href="@{/bodega/conteos}" class="btn btn-outline-tinta">Cancelar</a>
+    </div>
+  </form>
+</main>
+</body>
+</html>

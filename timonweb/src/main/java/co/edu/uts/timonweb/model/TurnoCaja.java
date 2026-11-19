@@ -49,6 +49,10 @@ public class TurnoCaja {
     @Column(precision = 12, scale = 2)
     private BigDecimal efectivoContado;
 
+    /** SDD-24: explicación obligatoria cuando el contado no cuadra con el esperado. */
+    @Column(length = 300)
+    private String nota;
+
     protected TurnoCaja() {
     }
 
@@ -57,12 +61,18 @@ public class TurnoCaja {
         this.baseInicial = baseInicial;
     }
 
-    public void cerrar(BigDecimal esperado, BigDecimal contado) {
+    public void cerrar(BigDecimal esperado, BigDecimal contado, String nota) {
+        if (contado.compareTo(esperado) != 0 && (nota == null || nota.isBlank())) {
+            throw new ReglaNegocioException("La caja no cuadra: escribe una nota que explique la diferencia.");
+        }
         estado = EstadoTurno.CERRADO;
         fechaCierre = LocalDateTime.now();
         efectivoEsperado = esperado;
         efectivoContado = contado;
+        this.nota = nota == null || nota.isBlank() ? null : nota.trim();
     }
+
+    public String getNota() { return nota; }
 
     public boolean isAbierto() { return estado == EstadoTurno.ABIERTO; }
 

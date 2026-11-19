@@ -1,5 +1,7 @@
 package co.edu.uts.timonweb.controller;
 
+import co.edu.uts.timonweb.exportacion.Documentos;
+import co.edu.uts.timonweb.exportacion.PdfDocumentos;
 import co.edu.uts.timonweb.model.EstadoPedido;
 import co.edu.uts.timonweb.model.PedidoCliente;
 import co.edu.uts.timonweb.model.PedidoDetalle;
@@ -10,6 +12,8 @@ import co.edu.uts.timonweb.repository.PedidoClienteRepository;
 import co.edu.uts.timonweb.repository.ProductoRepository;
 import co.edu.uts.timonweb.repository.UsuarioRepository;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -78,6 +82,13 @@ public class PedidoController {
         model.addAttribute("pedido", buscarVisible(id, auth));
         model.addAttribute("base", base(req));
         return "pedidos/detalle";
+    }
+
+    /** SDD-23: comprobante del pedido en PDF (el Cliente solo el suyo). */
+    @GetMapping({"/cliente/pedidos/{id}/pdf", "/caja/pedidos/{id}/pdf"})
+    public ResponseEntity<byte[]> pdf(@PathVariable Long id, Authentication auth) {
+        PedidoCliente p = buscarVisible(id, auth);
+        return Documentos.descarga(PdfDocumentos.comprobantePedido(p), "Pedido_" + p.getCodigo() + ".pdf", MediaType.APPLICATION_PDF);
     }
 
     @GetMapping({"/cliente/pedidos/{id}/editar", "/caja/pedidos/{id}/editar"})

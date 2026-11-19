@@ -1,5 +1,14 @@
 package co.edu.uts.timonweb.controller;
 
+import co.edu.uts.timonweb.exportacion.Documentos;
+import co.edu.uts.timonweb.exportacion.WordDocumentos;
+import co.edu.uts.timonweb.model.Categoria;
+import co.edu.uts.timonweb.model.ConteoDetalle;
+import co.edu.uts.timonweb.model.ConteoFisico;
+import co.edu.uts.timonweb.repository.CategoriaRepository;
+import co.edu.uts.timonweb.repository.ConteoFisicoRepository;
+import org.springframework.http.ResponseEntity;
+import java.util.List;
 import co.edu.uts.timonweb.model.Compra;
 import co.edu.uts.timonweb.model.CompraDetalle;
 import co.edu.uts.timonweb.model.EstadoCompra;
@@ -41,15 +50,19 @@ public class InventarioController {
     private final CompraRepository compras;
     private final ProductoRepository productos;
     private final MovimientoInventarioRepository movimientos;
+    private final CategoriaRepository categorias;
+    private final ConteoFisicoRepository conteos;
     private final UsuarioRepository usuarios;
     private final TransactionTemplate tx;
 
     public InventarioController(CompraRepository compras, ProductoRepository productos,
-                                MovimientoInventarioRepository movimientos, UsuarioRepository usuarios,
-                                TransactionTemplate tx) {
+                                MovimientoInventarioRepository movimientos, CategoriaRepository categorias,
+                                ConteoFisicoRepository conteos, UsuarioRepository usuarios, TransactionTemplate tx) {
         this.compras = compras;
         this.productos = productos;
         this.movimientos = movimientos;
+        this.categorias = categorias;
+        this.conteos = conteos;
         this.usuarios = usuarios;
         this.tx = tx;
     }
@@ -175,6 +188,97 @@ public class InventarioController {
         model.addAttribute("motivo", motivo);
         model.addAttribute("observacion", observacion);
         return "bodega/ajuste-form";
+    }
+
+    // ---------- SDD-26: conteo físico ----------
+
+    @GetMapping("/bodega/conteos")
+    public String conteos(Model model) {
+        model.addAttribute("lista", conteos.findTop30ByOrderByFechaDesc());
+        model.addAttribute("categorias", categorias.findByActivoTrueOrderByNombre());
+        return "bodega/conteos";
+    }
+
+    @GetMapping("/bodega/conteos/nuevo")
+    public String nuevoConteo(@RequestParam Long categoria, Model model) {
+        Categoria c = categorias.findById(categoria).filter(Categoria::isActivo)
+                .orElseThrow(() -> Filtros.noEncontrado("La categoría"));
+        model.addAttribute("categoria", c);
+        model.addAttribute("productos", productos.findByCategoriaIdCategoriaAndActivoTrueOrderByNombre(categoria));
+        return "bodega/conteo-form";
+    }
+
+    @PostMapping("/bodega/conteos")
+    public String registrarConteo(@RequestParam Long idCategoria, @RequestParam(defaultValue = "") String observacion,
+                                  @RequestParam Map<String, String> params, Authentication auth, RedirectAttributes aviso) {
+        Categoria cat = categorias.findById(idCategoria).filter(Categoria::isActivo)
+                .orElseThrow(() -> Filtros.noEncontrado("La categoría"));
+        List<Producto> lista = productos.findByCategoriaIdCategoriaAndActivoTrueOrderByNombre(idCategoria);
+        Map<Long, Integer> contado = new java.util.LinkedHashMap<>();
+        for (Producto p : lista) {
+            String v = params.get("cont_" + p.getIdProducto());
+            int n = v == null || v.isBlank() ? -2 : Filtros.entero(v);
+            if (n == -2) {
+                aviso.addFlashAttribute("error", "Falta la cantidad contada de " + p.getNombre() + ". Si no hay ninguna, escribe 0.");
+                return "redirect:/bodega/conteos/nuevo?categoria=" + idCategoria;
+            }
+            if (n < 0) {
+                aviso.addFlashAttribute("error", "La cantidad contada de " + p.getNombre() + " debe ser un número entero, cero o más.");
+                return "redirect:/bodega/conteos/nuevo?categoria=" + idCategoria;
+            }
+            contado.put(p.getIdProducto(), n);
+        }
+        if (lista.isEmpty()) {
+            aviso.addFlashAttribute("error", "La categoría " + cat.getNombre() + " no tiene productos activos para contar.");
+            return "redirect:/bodega/conteos";
+        }
+        String obs = observacion.trim();
+        if (obs.length() > 300) {
+            aviso.addFlashAttribute("error", "La observación no puede pasar de 300 caracteres.");
+            return "redirect:/bodega/conteos/nuevo?categoria=" + idCategoria;
+        }
+        Usuario responsable = Filtros.usuarioActual(usuarios, auth);
+        ConteoFisico guardado = tx.execute(estado -> {
+            ConteoFisico c = new ConteoFisico(cat, responsable, obs.isEmpty() ? null : obs);
+            List<Producto> bloqueados = new java.util.ArrayList<>();
+            for (Map.Entry<Long, Integer> e : contado.entrySet()) {
+                // Bloquea cada producto: el stock del sistema se toma justo en el momento de guardar.
+                Producto p = productos.findParaActualizar(e.getKey()).orElseThrow();
+                c.agregar(new ConteoDetalle(p, p.getStockActual(), e.getValue()));
+                bloqueados.add(p);
+            }
+            c = conteos.save(c);
+            c.setCodigo(String.format("CF-%05d", c.getIdConteo()));
+            for (int i = 0; i < c.getDetalles().size(); i++) {
+                ConteoDetalle d = c.getDetalles().get(i);
+                int dif = d.getDiferencia();
+                if (dif != 0) {
+                    movimientos.save(MovimientoInventario.registrar(bloqueados.get(i),
+                            dif > 0 ? TipoMovimiento.CONTEO_ENTRADA : TipoMovimiento.CONTEO_SALIDA, dif,
+                            responsable, c.getCodigo(), "Conteo físico de " + cat.getNombre()));
+                }
+            }
+            return c;
+        });
+        long conDiferencia = guardado.getConDiferencia();
+        aviso.addFlashAttribute("aviso", "Conteo " + guardado.getCodigo() + " registrado. "
+                + (conDiferencia == 0 ? "Todo coincide con el sistema."
+                : conDiferencia + (conDiferencia == 1 ? " producto tenía diferencia y se ajustó" : " productos tenían diferencias y se ajustaron")
+                + " en el kardex."));
+        return "redirect:/bodega/conteos/" + guardado.getIdConteo();
+    }
+
+    @GetMapping("/bodega/conteos/{id}")
+    public String verConteo(@PathVariable Long id, Model model) {
+        model.addAttribute("conteo", conteos.findById(id).orElseThrow(() -> Filtros.noEncontrado("El conteo")));
+        return "bodega/conteo-detalle";
+    }
+
+    /** SDD-26: acta del conteo en Word. */
+    @GetMapping("/bodega/conteos/{id}/word")
+    public ResponseEntity<byte[]> actaConteo(@PathVariable Long id) {
+        ConteoFisico c = conteos.findById(id).orElseThrow(() -> Filtros.noEncontrado("El conteo"));
+        return Documentos.descarga(WordDocumentos.actaConteo(c), "Acta_de_conteo_" + c.getCodigo() + ".docx", Documentos.DOCX);
     }
 
     // ---------- Kardex ----------

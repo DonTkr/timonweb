@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Reportes', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-vista">
+    <p class="texto-suave">Elige el periodo, revisa el resumen y descarga los reportes. Las ventas anuladas aparecen tachadas y no suman.</p>
+  </div>
+
+  <div class="alert alert-danger" th:if="${error}" role="alert" th:text="${error}">Fecha no válida</div>
+
+  <form class="filtros row g-3 align-items-end" th:action="@{/reportes}" method="get">
+    <div class="col-sm-auto">
+      <label for="desde" class="form-label">Desde</label>
+      <input type="date" id="desde" name="desde" class="form-control" th:value="${desde}" required>
+    </div>
+    <div class="col-sm-auto">
+      <label for="hasta" class="form-label">Hasta</label>
+      <input type="date" id="hasta" name="hasta" class="form-control" th:value="${hasta}" required>
+    </div>
+    <div class="col-sm-auto"><button type="submit" class="btn btn-outline-tinta">Ver periodo</button></div>
+  </form>
+
+  <section class="bloque">
+    <div class="cabecera-bloque">
+      <h2>Descargas</h2>
+      <span class="texto-suave" th:text="|Del ${#temporals.format(desde, 'd MMM yyyy')} al ${#temporals.format(hasta, 'd MMM yyyy')}|">Periodo</span>
+    </div>
+    <div class="descargas">
+      <a class="btn btn-boya" th:href="@{/reportes/ventas/excel(desde=${desde}, hasta=${hasta})}">Ventas<span class="tipo-archivo">XLSX</span></a>
+      <a class="btn btn-outline-tinta" th:href="@{/reportes/ejecutivo/word(desde=${desde}, hasta=${hasta})}">Informe ejecutivo<span class="tipo-archivo">DOCX</span></a>
+      <a class="btn btn-outline-tinta" th:href="@{/reportes/inventario/excel}">Inventario valorizado<span class="tipo-archivo">XLSX</span></a>
+    </div>
+    <p class="form-text mt-2 mb-0">El inventario valorizado es un corte de hoy; no depende del periodo.</p>
+  </section>
+
+  <div class="cifras">
+    <div><span class="cifra-valor" th:text="${resumen.cantidad}">0</span><span class="cifra-texto">ventas válidas</span>
+      <span class="widget-detalle" th:if="${anuladas > 0}" th:text="${anuladas == 1} ? '1 anulada, no suma' : |${anuladas} anuladas, no suman|">1 anulada</span></div>
+    <div><span class="cifra-valor"><span th:replace="~{fragments/formato :: pesos(${resumen.total})}"></span></span><span class="cifra-texto">vendido</span></div>
+    <div><span class="cifra-valor"><span th:replace="~{fragments/formato :: pesos(${reembolsos})}"></span></span><span class="cifra-texto">reembolsado</span></div>
+    <div><span class="cifra-valor"><span th:replace="~{fragments/formato :: pesos(${neto})}"></span></span><span class="cifra-texto">ventas netas</span></div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <section class="bloque">
+        <h2>Ventas del periodo</h2>
+        <p class="texto-suave mb-0" th:if="${#lists.isEmpty(lista)}">No hay ventas en el periodo elegido.</p>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(lista)}">
+          <table class="table align-middle">
+            <thead><tr><th>Venta</th><th>Fecha</th><th>Cajero</th><th class="text-end">Total</th><th></th></tr></thead>
+            <tbody>
+              <tr th:each="v : ${lista}" th:classappend="${v.anulada} ? 'fila-inactiva'">
+                <td><span th:text="${v.numero}" th:style="${v.anulada} ? 'text-decoration: line-through'">V-000001</span>
+                    <span class="pildora ms-1" th:if="${v.anulada}">Anulada</span></td>
+                <td class="text-nowrap" th:text="${#temporals.format(v.fecha, 'd MMM, h:mm a')}">18 nov</td>
+                <td th:text="${v.cajero.nombreCompleto}">Cajero de turno</td>
+                <td class="text-end"><span th:replace="~{fragments/formato :: pesos(${v.total})}"></span></td>
+                <td class="text-end"><a class="btn btn-sm btn-outline-tinta" th:href="@{/caja/ventas/{id}(id=${v.idVenta})}">Ver</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+    <div class="col-lg-4">
+      <section class="bloque">
+        <h2>Más vendidos</h2>
+        <p class="texto-suave mb-0" th:if="${#lists.isEmpty(productos)}">Sin ventas en el periodo.</p>
+        <ul class="lista-valores" th:unless="${#lists.isEmpty(productos)}">
+          <li th:each="p : ${productos}">
+            <span><span th:text="${p.nombre}">Arroz blanco 500 g</span>
+              <small th:text="|Margen $${#numbers.formatDecimal(p.margen, 1, 'POINT', 0, 'COMMA')}|">Margen</small></span>
+            <span><span class="precio" th:text="${p.unidades}">12</span> <span class="texto-suave">und.</span></span>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>

@@ -5,6 +5,11 @@
 <main>
   <th:block th:replace="~{fragments/crud :: avisos}"></th:block>
 
+  <div class="alert alert-success" th:if="${pedidoEnCaja != null}" role="status">
+    Cobrando el pedido <strong th:text="${pedidoEnCaja.codigo}">PW-00001</strong> de
+    <span th:text="${pedidoEnCaja.cliente.nombreCompleto}">Cliente</span>. Al cobrar, quedará entregado.
+  </div>
+
   <div class="pos">
     <div>
       <!-- Agregar producto: por código de barras o eligiendo de la lista -->

@@ -5,6 +5,12 @@
 <main>
   <th:block th:replace="~{fragments/crud :: avisos}"></th:block>
 
+  <!-- Recién cerrado: ofrecer el arqueo en PDF (SDD-24) -->
+  <section class="bloque d-flex flex-wrap align-items-center justify-content-between gap-3" th:if="${turnoCerrado}">
+    <span>El arqueo del turno está listo para imprimir y firmar.</span>
+    <a class="btn btn-boya" th:href="@{/caja/turnos/{id}/pdf(id=${turnoCerrado})}">Descargar arqueo<span class="tipo-archivo">PDF</span></a>
+  </section>
+
   <!-- Sin turno: abrir caja -->
   <section class="bloque formulario" th:if="${turno == null}">
     <h2>Abre tu turno para empezar a vender</h2>
@@ -47,16 +53,24 @@
     <section class="bloque formulario">
       <h2>Cerrar turno</h2>
       <p class="texto-suave">Cuenta el efectivo de la caja. El sistema lo compara con lo esperado: base + efectivo de las ventas − reembolsos.</p>
-      <form th:action="@{/caja/turno/cerrar}" method="post" novalidate class="row g-3 align-items-end"
+      <form th:action="@{/caja/turno/cerrar}" method="post" novalidate
             data-confirmar="¿Cerrar el turno? Después no podrás vender hasta abrir otro.">
-        <div class="col-sm-6">
-          <label for="contado" class="form-label">Efectivo contado</label>
-          <div class="input-group">
-            <span class="input-group-text">$</span>
-            <input type="number" id="contado" name="contado" class="form-control" inputmode="numeric" min="0" step="50" required>
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label for="contado" class="form-label">Efectivo contado</label>
+            <div class="input-group">
+              <span class="input-group-text">$</span>
+              <input type="number" id="contado" name="contado" class="form-control" inputmode="numeric" min="0" step="50"
+                     th:value="${contadoPrevio}" required>
+            </div>
+          </div>
+          <div class="col-12">
+            <label for="nota" class="form-label">Nota <span class="texto-suave">(obligatoria si la caja no cuadra)</span></label>
+            <textarea id="nota" name="nota" class="form-control" rows="2" maxlength="300"
+                      placeholder="Ej.: faltan $2.000 por un cambio mal entregado"></textarea>
           </div>
         </div>
-        <div class="col-sm-auto"><button type="submit" class="btn btn-outline-tinta">Cerrar turno</button></div>
+        <div class="botonera mt-3"><button type="submit" class="btn btn-outline-tinta">Cerrar turno</button></div>
       </form>
     </section>
   </th:block>
@@ -65,7 +79,7 @@
     <h2>Turnos anteriores</h2>
     <div class="table-responsive">
       <table class="table align-middle">
-        <thead><tr><th>Cierre</th><th class="text-end">Esperado</th><th class="text-end">Contado</th><th class="text-end">Diferencia</th></tr></thead>
+        <thead><tr><th>Cierre</th><th class="text-end">Esperado</th><th class="text-end">Contado</th><th class="text-end">Diferencia</th><th></th></tr></thead>
         <tbody>
           <tr th:each="t : ${anteriores}">
             <td th:text="${#temporals.format(t.fechaCierre, 'd MMM, h:mm a')}">18 nov, 8:00 p. m.</td>
@@ -75,6 +89,7 @@
               <span th:if="${t.diferencia.signum() == 0}">Cuadra</span>
               <span th:unless="${t.diferencia.signum() == 0}" th:text="|${t.diferencia.signum() > 0 ? '+' : '−'}$${#numbers.formatDecimal(t.diferencia.abs(), 1, 'POINT', 0, 'COMMA')}|">−$1.000</span>
             </td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-tinta" th:href="@{/caja/turnos/{id}/pdf(id=${t.idTurno})}">Arqueo<span class="tipo-archivo">PDF</span></a></td>
           </tr>
         </tbody>
       </table>

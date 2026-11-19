@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       th:replace="~{fragments/layout :: layout(${ventaNueva} ? 'Venta registrada' : |Venta ${venta.numero}|, ~{::main})}">
 <body>
 <main>
@@ -9,6 +10,11 @@
     <div class="col-lg-6">
       <section class="bloque recibo">
         <!-- Lo que el cajero necesita ver primero al cobrar: el cambio -->
+        <div class="alert alert-danger" th:if="${venta.anulada}" role="status">
+          <strong>Venta anulada</strong> el <span th:text="${#temporals.format(venta.fechaAnulacion, 'd MMM yyyy, h:mm a')}">18 nov</span>
+          por <span th:text="${venta.anuladaPor.nombreCompleto}">Administrador</span>.
+          Motivo: <span th:text="${venta.motivoAnulacion}">motivo</span>
+        </div>
         <div class="recibo-cambio" th:if="${ventaNueva}">
           <span>Cambio para el cliente</span>
           <strong><span th:replace="~{fragments/formato :: pesos(${venta.cambio})}"></span></strong>
@@ -48,9 +54,23 @@
 
       <div class="botonera">
         <a th:if="${ventaNueva}" th:href="@{/caja/venta}" class="btn btn-boya">Nueva venta</a>
-        <a th:href="@{/caja/ventas/{id}/devolucion(id=${venta.idVenta})}" class="btn btn-outline-tinta">Registrar devolución</a>
+        <a th:href="@{/caja/ventas/{id}/pdf(id=${venta.idVenta})}" class="btn btn-outline-tinta">Comprobante<span class="tipo-archivo">PDF</span></a>
+        <a th:unless="${venta.anulada}" th:href="@{/caja/ventas/{id}/devolucion(id=${venta.idVenta})}" class="btn btn-outline-tinta">Registrar devolución</a>
         <a th:unless="${ventaNueva}" th:href="@{/caja/ventas}" class="btn btn-outline-tinta">Volver</a>
       </div>
+
+      <!-- SDD-29: solo el Administrador anula, con motivo. La venta se conserva y el stock vuelve. -->
+      <section class="bloque mt-4" sec:authorize="hasRole('ADMIN')" th:unless="${venta.anulada}">
+        <h2>Anular venta</h2>
+        <p class="texto-suave" th:if="${venta.conDevoluciones}">Esta venta tiene devoluciones, así que no se puede anular. Registra la devolución de lo que falte.</p>
+        <form th:unless="${venta.conDevoluciones}" th:action="@{/admin/ventas/{id}/anular(id=${venta.idVenta})}" method="post"
+              th:attr="data-confirmar=|¿Anular la venta ${venta.numero}? El stock vuelve al inventario y la venta queda marcada como anulada.|">
+          <label for="motivo" class="form-label">Motivo</label>
+          <textarea id="motivo" name="motivo" class="form-control" rows="2" maxlength="300" required
+                    placeholder="Ej.: venta registrada dos veces por error"></textarea>
+          <div class="botonera mt-3"><button type="submit" class="btn btn-outline-danger">Anular venta</button></div>
+        </form>
+      </section>
     </div>
 
     <div class="col-lg-6" th:unless="${#lists.isEmpty(devoluciones)}">

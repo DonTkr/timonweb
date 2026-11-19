@@ -32,6 +32,8 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
 
     List<Producto> findByActivoTrueOrderByNombre();
 
+    List<Producto> findByCategoriaIdCategoriaAndActivoTrueOrderByNombre(Long idCategoria);
+
     @Query("select p from Producto p where p.activo = true and p.stockActual <= p.stockMinimo order by p.nombre")
     List<Producto> findConStockBajo();
 

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(|Conteo ${conteo.codigo}|, ~{::main})}">
+<body>
+<main>
+  <th:block th:replace="~{fragments/crud :: avisos}"></th:block>
+
+  <section class="bloque">
+    <dl class="ficha">
+      <div><dt>Categoría</dt><dd th:text="${conteo.categoria.nombre}">Granos y abarrotes</dd></div>
+      <div><dt>Responsable</dt><dd th:text="${conteo.responsable.nombreCompleto}">Bodeguero principal</dd></div>
+      <div><dt>Fecha</dt><dd th:text="${#temporals.format(conteo.fecha, 'd MMM yyyy, h:mm a')}">18 nov 2026</dd></div>
+      <div><dt>Con diferencia</dt><dd th:text="|${conteo.conDiferencia} de ${#lists.size(conteo.detalles)} productos|">2 de 5</dd></div>
+    </dl>
+    <p class="texto-suave mt-3 mb-0" th:if="${conteo.observacion}" th:text="${conteo.observacion}">Observación</p>
+  </section>
+
+  <section class="bloque">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>Producto</th><th class="text-end">Sistema</th><th class="text-end">Contado</th><th class="text-end">Diferencia</th></tr></thead>
+        <tbody>
+          <tr th:each="d : ${conteo.detalles}">
+            <td><span th:text="${d.producto.nombre}">Arroz blanco 500 g</span><br><small class="texto-suave" th:text="${d.producto.codigo}">7702511</small></td>
+            <td class="text-end" th:text="${d.cantidadSistema}">40</td>
+            <td class="text-end" th:text="${d.cantidadContada}">38</td>
+            <td class="text-end">
+              <span th:if="${d.diferencia == 0}" class="texto-suave">Sin diferencia</span>
+              <span th:unless="${d.diferencia == 0}" class="precio stock-bajo"
+                    th:text="${d.diferencia > 0} ? |+${d.diferencia}| : |−${-d.diferencia}|">−2</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="botonera">
+    <a th:href="@{/bodega/conteos/{id}/word(id=${conteo.idConteo})}" class="btn btn-boya">Exportar acta<span class="tipo-archivo">DOCX</span></a>
+    <a th:href="@{/bodega/kardex}" class="btn btn-outline-tinta">Ver kardex</a>
+    <a th:href="@{/bodega/conteos}" class="btn btn-outline-tinta">Volver</a>
+  </div>
+</main>
+</body>
+</html>

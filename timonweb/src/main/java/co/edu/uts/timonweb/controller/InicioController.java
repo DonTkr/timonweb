@@ -48,15 +48,6 @@ public class InicioController {
         return "redirect:/cliente";
     }
 
-    @GetMapping("/admin")
-    public String panelAdmin(Model model) {
-        model.addAttribute("totalUsuarios", usuarios.count());
-        model.addAttribute("totalProductos", productos.count());
-        model.addAttribute("totalProveedores", proveedores.count());
-        model.addAttribute("stockBajo", productos.findConStockBajo());
-        return "panel/admin";
-    }
-
     @GetMapping("/bodega")
     public String panelBodega(Model model) {
         model.addAttribute("stockBajo", productos.findConStockBajo());

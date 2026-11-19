@@ -14,4 +14,8 @@ public interface PedidoClienteRepository extends JpaRepository<PedidoCliente, Lo
     List<PedidoCliente> findByEstadoOrderByFechaRecogidaAscIdPedidoAsc(EstadoPedido estado);
 
     List<PedidoCliente> findTop50ByOrderByFechaCreacionDesc();
+
+    long countByEstado(EstadoPedido estado);
+
+    long countByEstadoAndFechaRecogida(EstadoPedido estado, java.time.LocalDate fecha);
 }

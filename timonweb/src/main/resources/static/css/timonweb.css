@@ -207,7 +207,7 @@ a:hover { text-decoration: underline; }
 
 /* Cifras del panel: tarjetas tipo widget */
 .cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
-.cifras > div { background: var(--superficie); border-radius: var(--radio-grande); box-shadow: var(--sombra); padding: 1.1rem 1.25rem; }
+.cifras > * { background: var(--superficie); border-radius: var(--radio-grande); box-shadow: var(--sombra); padding: 1.1rem 1.25rem; }
 .cifra-valor { display: block; font-size: 2rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .cifra-texto { color: var(--texto-2); font-size: .875rem; }
 
@@ -283,6 +283,54 @@ a:hover { text-decoration: underline; }
 /* Lista de errores de un formulario */
 .lista-errores { margin: .35rem 0 0; padding-left: 1.1rem; }
 
+/* ---------- Dashboard ---------- */
+.widget-detalle { display: block; margin-top: .35rem; font-size: .8125rem; color: var(--texto-2); }
+.widget-enlace { color: inherit; }
+.widget-enlace:hover { text-decoration: none; }
+.widget-enlace:hover .cifra-texto { color: var(--azul); }
+.cabecera-bloque { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.cabecera-bloque h2 { margin: 0; }
+
+/* Gráfica de barras de una sola serie: barras delgadas con extremos de 4px sobre la línea base,
+   separación entre barras, etiqueta directa solo en "Hoy" y detalle al pasar el cursor o enfocar. */
+.grafica-barras { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; height: 11rem; align-items: end; border-bottom: 1px solid var(--separador); padding-top: 2rem; }
+.grafica-col { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.grafica-barra {
+  position: relative; width: min(2.5rem, 62%); min-height: 2px; background: var(--azul);
+  border-radius: 4px 4px 0 0; outline: none; cursor: default;
+}
+.grafica-barra.vacia { background: var(--relleno); }
+.grafica-barra:focus-visible { box-shadow: var(--anillo); }
+.grafica-valor { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); font-size: .8125rem; font-weight: 600; color: var(--texto); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.grafica-tip {
+  position: absolute; bottom: calc(100% + 8px); left: 50%; z-index: 2;
+  transform: translate(-50%, 4px); opacity: 0; pointer-events: none;
+  background: var(--texto); color: #fff; border-radius: 8px; padding: .4rem .6rem;
+  font-size: .8125rem; line-height: 1.3; white-space: nowrap; text-align: center;
+  transition: opacity 150ms var(--curva), transform 150ms var(--curva);
+}
+.grafica-tip small { display: block; color: rgba(255, 255, 255, .7); }
+.grafica-barra:focus-visible .grafica-tip { opacity: 1; transform: translate(-50%, 0); }
+.grafica-barra:focus-visible + .grafica-valor { opacity: 0; }
+@media (hover: hover) and (pointer: fine) {
+  .grafica-col:hover .grafica-tip { opacity: 1; transform: translate(-50%, 0); }
+  .grafica-col:hover .grafica-valor { opacity: 0; }
+}
+.grafica-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; margin-top: .45rem; }
+.grafica-dias span { text-align: center; font-size: .75rem; color: var(--texto-2); text-transform: capitalize; }
+.grafica-dias span.hoy { color: var(--texto); font-weight: 600; }
+
+/* Lista simple con valor a la derecha (turnos abiertos, más vendidos) */
+.lista-valores { list-style: none; margin: 0; padding: 0; }
+.lista-valores li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .6rem 0; border-bottom: 1px solid var(--separador-fino); }
+.lista-valores li:last-child { border-bottom: 0; }
+.lista-valores small { display: block; color: var(--texto-2); font-size: .8125rem; }
+
+/* Botones de descarga con el tipo de archivo */
+.descargas { display: flex; flex-wrap: wrap; gap: .5rem; }
+.tipo-archivo { font-size: .75rem; font-weight: 600; color: var(--texto-2); margin-left: .35rem; }
+.btn-boya .tipo-archivo { color: rgba(255, 255, 255, .75); }
+
 /* ---------- Punto de venta ---------- */
 .pos { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 1.25rem; align-items: start; }
 .pos-cobro { position: sticky; top: 1.5rem; }
@@ -354,6 +402,9 @@ a:hover { text-decoration: underline; }
   .contenido { padding: 1.5rem 1rem 2rem; }
   .titulo-vista { font-size: 1.75rem; }
   .bloque, .filtros { padding: 1rem; border-radius: var(--radio); }
+  .cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  .cifras > * { padding: .9rem 1rem; border-radius: var(--radio); }
+  .cifra-valor { font-size: 1.5rem; }
   .acceso-form { padding: 1.5rem 1.25rem; }
 }
 

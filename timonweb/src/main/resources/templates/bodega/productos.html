@@ -6,7 +6,10 @@
 <main>
   <div class="encabezado-vista">
     <p class="texto-suave">Precios con IVA incluido. El stock cambia solo con entradas, ventas y ajustes de inventario.</p>
-    <a th:href="@{/bodega/productos/nuevo}" class="btn btn-boya">Nuevo producto</a>
+    <div class="descargas">
+      <a th:href="@{/reportes/inventario/excel}" class="btn btn-outline-tinta">Inventario<span class="tipo-archivo">XLSX</span></a>
+      <a th:href="@{/bodega/productos/nuevo}" class="btn btn-boya">Nuevo producto</a>
+    </div>
   </div>
 
   <th:block th:replace="~{fragments/crud :: avisos}"></th:block>

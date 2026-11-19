@@ -198,15 +198,26 @@ public class CajaController {
                         + p.getStockActual() + " y la venta llevaría " + total + ".");
             } else {
                 c.agregar(p, cant);
+                desvincularPedido(sesion, aviso);
             }
         }
         return "redirect:/caja/venta";
     }
 
     @PostMapping("/caja/venta/quitar")
-    public String quitar(@RequestParam Long idProducto, HttpSession sesion) {
+    public String quitar(@RequestParam Long idProducto, HttpSession sesion, RedirectAttributes aviso) {
         carrito(sesion).quitar(idProducto);
+        desvincularPedido(sesion, aviso);
         return "redirect:/caja/venta";
+    }
+
+    /** Si el carrito cambia, deja de ser la entrega del pedido web: el pedido sigue pendiente. */
+    private static void desvincularPedido(HttpSession sesion, RedirectAttributes aviso) {
+        if (sesion.getAttribute(PEDIDO_EN_CAJA) != null) {
+            sesion.removeAttribute(PEDIDO_EN_CAJA);
+            aviso.addFlashAttribute("error", "Cambiaste los productos: esta venta ya no cuenta como entrega del pedido, "
+                    + "que sigue pendiente. Para entregarlo, vacía la venta y vuelve a cargarlo.");
+        }
     }
 
     @PostMapping("/caja/venta/vaciar")
@@ -260,10 +271,24 @@ public class CajaController {
                     movimientos.save(MovimientoInventario.registrar(s.getKey(), TipoMovimiento.SALIDA_VENTA,
                             -s.getValue(), cajero, venta.getNumero(), null));
                 }
-                // Si la venta era la entrega de un pedido web, el pedido queda ENTREGADO en la misma transacción.
+                // Si la venta es la entrega de un pedido web, el pedido queda ENTREGADO en la misma transacción,
+                // solo si sigue pendiente y lo cobrado coincide exactamente con lo pedido.
                 if (idPedido != null) {
-                    pedidos.findById(idPedido).filter(PedidoCliente::isModificable)
-                            .ifPresent(p -> p.setEstado(EstadoPedido.ENTREGADO));
+                    PedidoCliente p = pedidos.findParaActualizar(idPedido)
+                            .orElseThrow(() -> new ReglaNegocioException("El pedido que se estaba entregando ya no existe."));
+                    if (!p.isModificable()) {
+                        throw new ReglaNegocioException("El pedido " + p.getCodigo() + " ya está "
+                                + p.getEstado().getEtiqueta().toLowerCase() + ". Vacía la venta y vuelve a empezar.");
+                    }
+                    Map<Long, Integer> pedido = new LinkedHashMap<>();
+                    p.getDetalles().forEach(d -> pedido.merge(d.getProducto().getIdProducto(), d.getCantidad(), Integer::sum));
+                    Map<Long, Integer> cobrado = new LinkedHashMap<>();
+                    c.getLineas().forEach(l -> cobrado.put(l.getIdProducto(), l.getCantidad()));
+                    if (!pedido.equals(cobrado)) {
+                        throw new ReglaNegocioException("La venta no coincide con el pedido " + p.getCodigo()
+                                + ". Vacía la venta y vuelve a cargar el pedido.");
+                    }
+                    p.setEstado(EstadoPedido.ENTREGADO);
                 }
                 return venta;
             });

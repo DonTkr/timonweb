@@ -11,7 +11,6 @@ import co.edu.uts.timonweb.model.Usuario;
 import co.edu.uts.timonweb.repository.PedidoClienteRepository;
 import co.edu.uts.timonweb.repository.ProductoRepository;
 import co.edu.uts.timonweb.repository.UsuarioRepository;
-import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -78,9 +77,9 @@ public class PedidoController {
     }
 
     @GetMapping({"/cliente/pedidos/{id}", "/caja/pedidos/{id}"})
-    public String ver(@PathVariable Long id, Authentication auth, HttpServletRequest req, Model model) {
+    public String ver(@PathVariable Long id, Authentication auth, Model model) {
         model.addAttribute("pedido", buscarVisible(id, auth));
-        model.addAttribute("base", base(req));
+        model.addAttribute("base", base(auth));
         return "pedidos/detalle";
     }
 
@@ -92,25 +91,25 @@ public class PedidoController {
     }
 
     @GetMapping({"/cliente/pedidos/{id}/editar", "/caja/pedidos/{id}/editar"})
-    public String editar(@PathVariable Long id, Authentication auth, HttpServletRequest req,
+    public String editar(@PathVariable Long id, Authentication auth,
                          Model model, RedirectAttributes aviso) {
         PedidoCliente p = buscarVisible(id, auth);
         if (!p.isModificable()) {
             aviso.addFlashAttribute("error", "El pedido " + p.getCodigo() + " está " + p.getEstado().getEtiqueta().toLowerCase()
                     + " y ya no se puede modificar.");
-            return "redirect:" + base(req) + "/" + id;
+            return "redirect:" + base(auth) + "/" + id;
         }
         Map<Long, Integer> cantidades = new LinkedHashMap<>();
         p.getDetalles().forEach(d -> cantidades.put(d.getProducto().getIdProducto(), d.getCantidad()));
-        return formulario(p, p.getFechaRecogida().toString(), cantidades, List.of(), base(req), model);
+        return formulario(p, p.getFechaRecogida().toString(), cantidades, List.of(), base(auth), model);
     }
 
     @PostMapping({"/cliente/pedidos/guardar", "/caja/pedidos/guardar"})
     public String guardar(@RequestParam(required = false) Long idPedido,
                           @RequestParam(defaultValue = "") String fechaRecogida,
                           @RequestParam Map<String, String> params,
-                          Authentication auth, HttpServletRequest req, Model model, RedirectAttributes aviso) {
-        String base = base(req);
+                          Authentication auth, Model model, RedirectAttributes aviso) {
+        String base = base(auth);
         boolean esCliente = base.startsWith("/cliente");
         if (idPedido == null && !esCliente) {
             throw Filtros.noEncontrado("La ruta"); // el cajero no crea pedidos, solo los gestiona
@@ -180,9 +179,9 @@ public class PedidoController {
 
     @PostMapping({"/cliente/pedidos/{id}/cancelar", "/caja/pedidos/{id}/cancelar"})
     public String cancelar(@PathVariable Long id, @RequestParam(defaultValue = "") String motivo,
-                           Authentication auth, HttpServletRequest req, RedirectAttributes aviso) {
+                           Authentication auth, RedirectAttributes aviso) {
         PedidoCliente p = buscarVisible(id, auth);
-        String base = base(req);
+        String base = base(auth);
         String limpio = motivo.trim();
         if (!p.isModificable()) {
             aviso.addFlashAttribute("error", "El pedido ya está " + p.getEstado().getEtiqueta().toLowerCase() + ".");
@@ -236,7 +235,11 @@ public class PedidoController {
         return res;
     }
 
-    private static String base(HttpServletRequest req) {
-        return req.getRequestURI().startsWith("/caja") ? "/caja/pedidos" : "/cliente/pedidos";
+    /**
+     * Rutas del pedido según quién entra: el Cliente usa /cliente/pedidos y el Cajero o el
+     * Administrador /caja/pedidos. SeguridadConfig ya impide que alguien use las rutas del otro.
+     */
+    private static String base(Authentication auth) {
+        return Filtros.tieneRol(auth, Rol.CLIENTE) ? "/cliente/pedidos" : "/caja/pedidos";
     }
 }

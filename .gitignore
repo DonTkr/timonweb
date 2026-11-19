@@ -1,0 +1,18 @@
+# Secretos (también excluidos en timonweb/.gitignore)
+secretos.properties
+
+# Configuración local de herramientas
+.claude/
+.mcp.json
+
+# Generados
+graphify-out/
+target/
+
+# Documento de referencia de otro equipo: no forma parte del proyecto
+Plan_de_Trabajo_AquaGest_.docx
+
+# Temporales de Office y del sistema
+~$*
+Thumbs.db
+desktop.ini

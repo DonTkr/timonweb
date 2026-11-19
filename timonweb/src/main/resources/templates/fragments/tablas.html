@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Productos en o por debajo del stock mínimo -->
+<section class="bloque" th:fragment="stockBajo(lista)">
+  <h2>Productos por reponer</h2>
+  <p class="texto-suave mb-0" th:if="${#lists.isEmpty(lista)}">
+    Todos los productos están por encima de su stock mínimo.
+  </p>
+  <div class="table-responsive" th:unless="${#lists.isEmpty(lista)}">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr><th>Código</th><th>Producto</th><th class="text-end">Stock</th><th class="text-end">Mínimo</th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="p : ${lista}">
+          <td th:text="${p.codigo}">7702511</td>
+          <td th:text="${p.nombre}">Arroz Diana 500 g</td>
+          <td class="text-end stock-bajo" th:text="${p.stockActual}">4</td>
+          <td class="text-end" th:text="${p.stockMinimo}">10</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+</body>
+</html>

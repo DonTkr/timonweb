@@ -1,0 +1,162 @@
+/* TimónWeb: estilos sobre Bootstrap 5 */
+
+:root {
+  --tinta: #1B2E3C;      /* azul de puerto: barra lateral y texto */
+  --tinta-suave: #4A5D6B;
+  --muelle: #EEF2F3;     /* fondo general */
+  --borde: #D5DDE1;
+  --boya: #E8A33D;       /* acción principal */
+  --boya-oscura: #C9862A;
+  --alga: #2F7D6B;       /* éxito, stock correcto */
+  --faro: #C2412D;       /* error, stock bajo */
+
+  --bs-body-font-family: "Barlow", system-ui, sans-serif;
+  --bs-body-color: var(--tinta);
+  --bs-body-bg: var(--muelle);
+  --bs-border-color: var(--borde);
+  --bs-link-color-rgb: 27, 46, 60;
+  --bs-success-rgb: 47, 125, 107;
+  --bs-danger-rgb: 194, 65, 45;
+}
+
+body { background: var(--muelle); color: var(--tinta); }
+
+h1, h2, h3, .condensada {
+  font-family: "Barlow Condensed", "Barlow", sans-serif;
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+
+:focus-visible { outline: 3px solid var(--boya); outline-offset: 2px; }
+
+/* --- Botón principal --- */
+.btn-boya {
+  --bs-btn-bg: var(--boya);
+  --bs-btn-border-color: var(--boya);
+  --bs-btn-color: var(--tinta);
+  --bs-btn-hover-bg: var(--boya-oscura);
+  --bs-btn-hover-border-color: var(--boya-oscura);
+  --bs-btn-hover-color: var(--tinta);
+  --bs-btn-active-bg: var(--boya-oscura);
+  --bs-btn-font-weight: 600;
+}
+
+/* --- Estructura de la app --- */
+.app { display: grid; grid-template-columns: 15rem 1fr; min-height: 100vh; }
+
+.barra {
+  background: var(--tinta);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1rem;
+  position: sticky; top: 0; height: 100vh;
+}
+
+.barra-marca { color: #fff; text-decoration: none; display: block; padding: 0 .5rem 1.5rem; }
+.marca-nombre { display: block; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 1.75rem; line-height: 1; }
+.marca-sub { display: block; color: var(--boya); font-size: .9rem; margin-top: .25rem; }
+
+.barra-menu { display: flex; flex-direction: column; gap: .125rem; flex: 1; }
+.barra-menu a {
+  color: rgba(255,255,255,.78);
+  text-decoration: none;
+  padding: .55rem .75rem;
+  border-left: 3px solid transparent;
+  border-radius: 0 4px 4px 0;
+}
+.barra-menu a:hover { color: #fff; background: rgba(255,255,255,.06); }
+.barra-menu a.activo { color: #fff; border-left-color: var(--boya); background: rgba(255,255,255,.08); font-weight: 600; }
+
+.barra-pie { border-top: 1px solid rgba(255,255,255,.15); padding: 1rem .5rem 0; font-size: .875rem; }
+.barra-usuario { display: block; color: rgba(255,255,255,.7); overflow-wrap: anywhere; margin-bottom: .5rem; }
+.btn-salir { background: none; border: 1px solid rgba(255,255,255,.35); color: #fff; padding: .3rem .9rem; border-radius: 4px; }
+.btn-salir:hover { border-color: #fff; }
+
+.contenido { padding: 2rem 2.5rem; max-width: 72rem; }
+.titulo-vista { font-size: 2.25rem; margin-bottom: 1.5rem; }
+
+/* --- Bloques del panel --- */
+.bloque { background: #fff; border: 1px solid var(--borde); border-radius: 6px; padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; }
+.bloque h2 { font-size: 1.35rem; margin-bottom: .75rem; }
+
+.cifras { display: flex; flex-wrap: wrap; gap: 2.5rem; margin-bottom: 1.5rem; }
+.cifra-valor { display: block; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 2.5rem; line-height: 1; }
+.cifra-texto { color: var(--tinta-suave); }
+
+.stock-bajo { color: var(--faro); font-weight: 600; }
+.stock-ok { color: var(--alga); }
+.precio { font-family: "Barlow Condensed", sans-serif; font-weight: 600; font-size: 1.15rem; white-space: nowrap; }
+.texto-suave { color: var(--tinta-suave); }
+
+/* --- CRUD: encabezado, filtros, tablas y formularios --- */
+.encabezado-vista { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+.encabezado-vista .titulo-vista { margin-bottom: 0; }
+.encabezado-vista p { margin: .25rem 0 0; }
+
+.filtros { background: #fff; border: 1px solid var(--borde); border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1rem; }
+
+.estado { display: inline-flex; align-items: center; gap: .4rem; font-size: .9rem; white-space: nowrap; }
+.estado::before { content: ""; width: .55rem; height: .55rem; border-radius: 50%; background: currentColor; }
+.estado-activo { color: var(--alga); }
+.estado-inactivo { color: var(--tinta-suave); }
+
+.table .fila-inactiva td { color: var(--tinta-suave); }
+.acciones { display: flex; justify-content: flex-end; gap: .5rem; white-space: nowrap; }
+.conteo { color: var(--tinta-suave); font-size: .9rem; margin: 0 0 .5rem; }
+
+.formulario { max-width: 42rem; }
+.formulario fieldset { border-top: 1px solid var(--borde); padding-top: 1rem; margin-top: 1.5rem; }
+.formulario legend { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 1.2rem; float: none; margin-bottom: .5rem; }
+.dato-fijo { background: var(--muelle); border: 1px dashed var(--borde); border-radius: 4px; padding: .55rem .75rem; }
+.botonera { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
+
+.btn-outline-tinta {
+  --bs-btn-color: var(--tinta); --bs-btn-border-color: var(--borde);
+  --bs-btn-hover-bg: var(--muelle); --bs-btn-hover-border-color: var(--tinta-suave); --bs-btn-hover-color: var(--tinta);
+}
+
+/* --- Login: la marca como etiqueta de góndola --- */
+.acceso { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+
+.acceso-marca { background: var(--tinta); display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+
+.etiqueta {
+  background: #fff;
+  color: var(--tinta);
+  width: min(22rem, 100%);
+  border-top: .9rem solid var(--boya);
+  border-radius: 2px;
+  padding: 1.5rem 1.75rem 1.25rem;
+  box-shadow: 0 1.5rem 3rem rgba(0,0,0,.35);
+  transform: rotate(-2deg);
+}
+.etiqueta-negocio { font-size: 1rem; font-weight: 500; color: var(--tinta-suave); margin: 0; }
+.etiqueta-nombre { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 4.25rem; line-height: .95; margin: .25rem 0 1rem; }
+.etiqueta-linea { display: flex; justify-content: space-between; align-items: baseline; border-top: 2px dashed var(--borde); padding-top: .75rem; }
+.etiqueta-codigo { font-size: .875rem; color: var(--tinta-suave); }
+.etiqueta-precio { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 1.75rem; }
+
+.acceso-form { display: flex; align-items: center; justify-content: center; padding: 3rem 1.5rem; background: #fff; }
+.acceso-form .caja { width: min(24rem, 100%); }
+.acceso-form h1 { font-size: 2.5rem; margin-bottom: .25rem; }
+
+/* --- Móvil --- */
+@media (max-width: 768px) {
+  .app { grid-template-columns: 1fr; }
+  .barra { position: static; height: auto; padding: 1rem; }
+  .barra-menu { flex-direction: row; flex-wrap: wrap; }
+  .barra-menu a { border-left: 0; border-bottom: 3px solid transparent; border-radius: 4px 4px 0 0; }
+  .barra-menu a.activo { border-bottom-color: var(--boya); }
+  .barra-pie { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: .75rem; }
+  .barra-usuario { margin: 0; }
+  .contenido { padding: 1.5rem 1rem; }
+
+  .acceso { grid-template-columns: 1fr; }
+  .acceso-marca { padding: 2rem 1rem; }
+  .etiqueta-nombre { font-size: 3rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .etiqueta { transform: none; }
+}

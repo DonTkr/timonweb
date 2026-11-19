@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Categorías', ~{::main})}">
+<body>
+<main>
+  <th:block th:replace="~{fragments/crud :: avisos}"></th:block>
+
+  <div class="row g-4">
+    <div class="col-lg-7 order-2 order-lg-1">
+      <section class="bloque">
+        <h2>Categorías</h2>
+        <p class="texto-suave mb-0" th:if="${#lists.isEmpty(lista)}">Todavía no hay categorías. Crea la primera con el formulario.</p>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(lista)}">
+          <table class="table align-middle mb-0">
+            <thead><tr><th>Nombre</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead>
+            <tbody>
+              <tr th:each="c : ${lista}" th:classappend="${!c.activo} ? 'fila-inactiva'">
+                <td th:text="${c.nombre}">Lácteos</td>
+                <td><span th:replace="~{fragments/crud :: estado(${c.activo})}"></span></td>
+                <td>
+                  <div class="acciones">
+                    <a class="btn btn-sm btn-outline-tinta" th:href="@{/bodega/categorias/{id}/editar(id=${c.idCategoria})}">Editar</a>
+                    <form th:replace="~{fragments/crud :: cambioEstado(|/bodega/categorias/${c.idCategoria}|, ${c.activo}, ${c.nombre})}"></form>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-lg-5 order-1 order-lg-2">
+      <section class="bloque">
+        <h2 th:text="${categoria.nuevo} ? 'Nueva categoría' : 'Editar categoría'">Nueva categoría</h2>
+        <form th:action="@{/bodega/categorias/guardar}" th:object="${categoria}" method="post" novalidate>
+          <input type="hidden" th:field="*{idCategoria}">
+          <label for="nombre" class="form-label">Nombre</label>
+          <input type="text" id="nombre" th:field="*{nombre}" class="form-control" placeholder="Panadería"
+                 th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'" maxlength="80" required>
+          <div class="invalid-feedback" th:errors="*{nombre}"></div>
+          <div class="botonera mt-3">
+            <button type="submit" class="btn btn-boya" th:text="*{nuevo} ? 'Crear categoría' : 'Guardar cambios'">Crear categoría</button>
+            <a th:unless="*{nuevo}" th:href="@{/bodega/categorias}" class="btn btn-outline-tinta">Cancelar</a>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>

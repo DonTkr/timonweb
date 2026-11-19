@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Bodega', ~{::main})}">
+<body>
+<main>
+  <section th:replace="~{fragments/tablas :: stockBajo(${stockBajo})}"></section>
+</main>
+</body>
+</html>

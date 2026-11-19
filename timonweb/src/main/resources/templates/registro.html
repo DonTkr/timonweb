@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/cabecera :: cabecera('Crear cuenta')}"></head>
+<body>
+<main class="acceso">
+
+  <section class="acceso-marca" aria-hidden="true">
+    <div class="etiqueta">
+      <p class="etiqueta-negocio">Minimercado El Ancla</p>
+      <p class="etiqueta-nombre">TimónWeb</p>
+      <div class="etiqueta-linea">
+        <span class="etiqueta-codigo">Pide en línea</span>
+        <span class="etiqueta-precio">Recoge en tienda</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="acceso-form">
+    <div class="caja">
+      <h1>Crear cuenta</h1>
+      <p class="texto-suave mb-4">Regístrate como cliente para hacer pedidos y recogerlos en la tienda.</p>
+
+      <div class="alert alert-danger" th:if="${correoDuplicado}" role="alert">
+        Ya existe una cuenta con ese correo.
+        <a th:href="@{/login}" class="alert-link">Inicia sesión</a> o
+        <a th:href="@{/recuperar}" class="alert-link">recupera tu contraseña</a>.
+      </div>
+
+      <form th:action="@{/registro}" th:object="${registro}" method="post" novalidate>
+        <div class="mb-3">
+          <label for="nombreCompleto" class="form-label">Nombre completo</label>
+          <input type="text" id="nombreCompleto" th:field="*{nombreCompleto}" class="form-control"
+                 th:classappend="${#fields.hasErrors('nombreCompleto')} ? 'is-invalid'"
+                 autocomplete="name" maxlength="120" required autofocus>
+          <div class="invalid-feedback" th:errors="*{nombreCompleto}"></div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-sm-6">
+            <label for="documento" class="form-label">Documento</label>
+            <input type="text" id="documento" th:field="*{documento}" class="form-control"
+                   th:classappend="${#fields.hasErrors('documento')} ? 'is-invalid'"
+                   inputmode="numeric" maxlength="20" required>
+            <div class="invalid-feedback" th:errors="*{documento}"></div>
+          </div>
+          <div class="col-sm-6">
+            <label for="telefono" class="form-label">Teléfono <span class="texto-suave">(opcional)</span></label>
+            <input type="tel" id="telefono" th:field="*{telefono}" class="form-control"
+                   th:classappend="${#fields.hasErrors('telefono')} ? 'is-invalid'"
+                   inputmode="numeric" autocomplete="tel" maxlength="15">
+            <div class="invalid-feedback" th:errors="*{telefono}"></div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="correo" class="form-label">Correo</label>
+          <input type="email" id="correo" th:field="*{correo}" class="form-control"
+                 th:classappend="${#fields.hasErrors('correo') or correoDuplicado == true} ? 'is-invalid'"
+                 autocomplete="email" maxlength="120" required>
+          <div class="invalid-feedback" th:errors="*{correo}"></div>
+        </div>
+
+        <div class="mb-3">
+          <label for="clave" class="form-label">Contraseña</label>
+          <input type="password" id="clave" th:field="*{clave}" class="form-control"
+                 th:classappend="${#fields.hasErrors('clave')} ? 'is-invalid'"
+                 autocomplete="new-password" aria-describedby="ayudaClave" required>
+          <div id="ayudaClave" class="form-text" th:unless="${#fields.hasErrors('clave')}">
+            Mínimo 8 caracteres, con al menos una letra y un número.
+          </div>
+          <div class="invalid-feedback" th:errors="*{clave}"></div>
+        </div>
+
+        <div class="mb-4">
+          <label for="confirmarClave" class="form-label">Repite la contraseña</label>
+          <input type="password" id="confirmarClave" th:field="*{confirmarClave}" class="form-control"
+                 th:classappend="${#fields.hasErrors('confirmarClave') or #fields.hasErrors('clavesCoinciden')} ? 'is-invalid'"
+                 autocomplete="new-password" required>
+          <div class="invalid-feedback" th:errors="*{confirmarClave}"></div>
+          <div class="invalid-feedback" th:unless="${#fields.hasErrors('confirmarClave')}"
+               th:errors="*{clavesCoinciden}"></div>
+        </div>
+
+        <button type="submit" class="btn btn-boya btn-lg w-100">Crear cuenta</button>
+      </form>
+
+      <p class="mt-4">¿Ya tienes cuenta? <a th:href="@{/login}">Inicia sesión</a></p>
+    </div>
+  </section>
+
+</main>
+</body>
+</html>

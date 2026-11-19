@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/cabecera :: cabecera('Iniciar sesión')}"></head>
+<body>
+<main class="acceso">
+
+  <section class="acceso-marca" aria-hidden="true">
+    <div class="etiqueta">
+      <p class="etiqueta-negocio">Minimercado El Ancla</p>
+      <p class="etiqueta-nombre">TimónWeb</p>
+      <div class="etiqueta-linea">
+        <span class="etiqueta-codigo">Inventario y caja</span>
+        <span class="etiqueta-precio">Cra. 12 # 34-56</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="acceso-form">
+    <div class="caja">
+      <h1>Iniciar sesión</h1>
+      <p class="texto-suave mb-4">Entra con el correo con el que te registraste.</p>
+
+      <div class="alert alert-danger" th:if="${param.error}" role="alert">
+        Correo o contraseña incorrectos, o la cuenta está inactiva.
+      </div>
+      <div class="alert alert-success" th:if="${param.salida}" role="status">
+        Cerraste sesión.
+      </div>
+      <div class="alert alert-success" th:if="${param.registrado}" role="status">
+        Tu cuenta quedó creada. Ya puedes iniciar sesión.
+      </div>
+      <div class="alert alert-success" th:if="${param.restablecida}" role="status">
+        Guardamos tu nueva contraseña. Ya puedes iniciar sesión con ella.
+      </div>
+
+      <form th:action="@{/login}" method="post">
+        <div class="mb-3">
+          <label for="correo" class="form-label">Correo</label>
+          <input type="email" id="correo" name="correo" class="form-control form-control-lg"
+                 autocomplete="username" required autofocus>
+        </div>
+        <div class="mb-4">
+          <label for="clave" class="form-label">Contraseña</label>
+          <input type="password" id="clave" name="clave" class="form-control form-control-lg"
+                 autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-boya btn-lg w-100">Entrar</button>
+      </form>
+
+      <p class="mt-4 mb-1"><a th:href="@{/recuperar}">Olvidé mi contraseña</a></p>
+      <p>¿Eres cliente nuevo? <a th:href="@{/registro}">Crea tu cuenta</a></p>
+    </div>
+  </section>
+
+</main>
+</body>
+</html>

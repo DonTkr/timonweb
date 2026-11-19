@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<!-- Piezas comunes de los CRUD: avisos, filtro de estado, estado de una fila y botón activar/inactivar -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Aviso de éxito o error que deja el controlador al redirigir (flash attributes) -->
+<th:block th:fragment="avisos">
+  <div class="alert alert-success" th:if="${aviso}" role="status" th:text="${aviso}">Cambios guardados.</div>
+  <div class="alert alert-danger" th:if="${error}" role="alert" th:text="${error}">No se pudo guardar.</div>
+</th:block>
+
+<!-- Selector de estado de los listados -->
+<th:block th:fragment="filtroEstado(estado)">
+  <div class="col-sm-auto">
+    <label for="estado" class="form-label">Estado</label>
+    <select id="estado" name="estado" class="form-select">
+      <option value="activos" th:selected="${estado == 'activos'}">Activos</option>
+      <option value="inactivos" th:selected="${estado == 'inactivos'}">Inactivos</option>
+      <option value="todos" th:selected="${estado == 'todos'}">Todos</option>
+    </select>
+  </div>
+</th:block>
+
+<!-- Estado de un registro, como texto con marca de color -->
+<span th:fragment="estado(activo)" class="estado" th:classappend="${activo} ? 'estado-activo' : 'estado-inactivo'"
+      th:text="${activo} ? 'Activo' : 'Inactivo'">Activo</span>
+
+<!-- Botón que cambia el estado. base: ruta del registro, p. ej. /bodega/productos/3 -->
+<form th:fragment="cambioEstado(base, activo, nombre)" method="post" class="d-inline"
+      th:action="@{${base} + (${activo} ? '/inactivar' : '/activar')}"
+      th:attr="data-confirmar=${activo} ? ('¿Inactivar ' + ${nombre} + '?') : null">
+  <button type="submit" class="btn btn-sm" th:classappend="${activo} ? 'btn-outline-danger' : 'btn-outline-success'"
+          th:text="${activo} ? 'Inactivar' : 'Activar'">Inactivar</button>
+</form>
+
+</body>
+</html>

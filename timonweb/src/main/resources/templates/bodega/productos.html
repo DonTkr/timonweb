@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: layout('Productos', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-vista">
+    <p class="texto-suave">Precios con IVA incluido. El stock cambia solo con entradas, ventas y ajustes de inventario.</p>
+    <a th:href="@{/bodega/productos/nuevo}" class="btn btn-boya">Nuevo producto</a>
+  </div>
+
+  <th:block th:replace="~{fragments/crud :: avisos}"></th:block>
+
+  <form class="filtros row g-3 align-items-end" th:action="@{/bodega/productos}" method="get" role="search">
+    <div class="col-sm">
+      <label for="q" class="form-label">Buscar</label>
+      <input type="search" id="q" name="q" th:value="${q}" class="form-control" placeholder="Nombre o código de barras">
+    </div>
+    <div class="col-sm-auto">
+      <label for="categoria" class="form-label">Categoría</label>
+      <select id="categoria" name="categoria" class="form-select">
+        <option value="">Todas</option>
+        <option th:each="c : ${categorias}" th:value="${c.idCategoria}" th:selected="${c.idCategoria == categoria}"
+                th:text="${c.activo} ? ${c.nombre} : |${c.nombre} (inactiva)|">Lácteos</option>
+      </select>
+    </div>
+    <th:block th:replace="~{fragments/crud :: filtroEstado(${estado})}"></th:block>
+    <div class="col-sm-auto"><button type="submit" class="btn btn-outline-tinta">Filtrar</button></div>
+  </form>
+
+  <section class="bloque">
+    <p class="conteo" th:text="${#lists.size(lista)} == 1 ? '1 producto' : |${#lists.size(lista)} productos|">3 productos</p>
+    <p class="texto-suave mb-0" th:if="${#lists.isEmpty(lista)}">Ningún producto coincide con el filtro.</p>
+    <div class="table-responsive" th:unless="${#lists.isEmpty(lista)}">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Producto</th><th>Categoría</th><th class="text-end">Precio</th>
+            <th class="text-end">Stock</th><th>Estado</th><th class="text-end">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="p : ${lista}" th:classappend="${!p.activo} ? 'fila-inactiva'">
+            <td>
+              <span th:text="${p.nombre}">Arroz Diana 500 g</span><br>
+              <small class="texto-suave" th:text="${p.codigo}">7702511</small>
+            </td>
+            <td th:text="${p.categoria.nombre}">Granos y abarrotes</td>
+            <td class="text-end">
+              <span class="precio" th:if="${p.precioVenta.signum() > 0}"
+                    th:text="|$${#numbers.formatDecimal(p.precioVenta, 1, 'POINT', 0, 'COMMA')}|">$3.200</span>
+              <span class="texto-suave" th:unless="${p.precioVenta.signum() > 0}">Sin precio</span>
+            </td>
+            <td class="text-end">
+              <span th:classappend="${p.stockBajo} ? 'stock-bajo'" th:text="${p.stockActual}">40</span>
+              <small class="texto-suave" th:text="|/ mín. ${p.stockMinimo}|">/ mín. 10</small>
+            </td>
+            <td><span th:replace="~{fragments/crud :: estado(${p.activo})}"></span></td>
+            <td>
+              <div class="acciones">
+                <a class="btn btn-sm btn-outline-tinta" th:href="@{/bodega/productos/{id}/editar(id=${p.idProducto})}">Editar</a>
+                <form th:replace="~{fragments/crud :: cambioEstado(|/bodega/productos/${p.idProducto}|, ${p.activo}, ${p.nombre})}"></form>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

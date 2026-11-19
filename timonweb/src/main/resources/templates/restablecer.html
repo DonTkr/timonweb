@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/cabecera :: cabecera('Nueva contraseña')}"></head>
+<body>
+<main class="acceso">
+
+  <section class="acceso-marca" aria-hidden="true">
+    <div class="etiqueta">
+      <p class="etiqueta-negocio">Minimercado El Ancla</p>
+      <p class="etiqueta-nombre">TimónWeb</p>
+      <div class="etiqueta-linea">
+        <span class="etiqueta-codigo">Inventario y caja</span>
+        <span class="etiqueta-precio">Cra. 12 # 34-56</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="acceso-form">
+    <div class="caja">
+      <th:block th:if="${enlaceInvalido}">
+        <h1>Enlace vencido</h1>
+        <div class="alert alert-danger" role="alert">
+          Este enlace ya no sirve: venció (dura 30 minutos), ya se usó o está incompleto.
+        </div>
+        <a th:href="@{/recuperar}" class="btn btn-boya btn-lg w-100">Pedir un enlace nuevo</a>
+        <p class="mt-4"><a th:href="@{/login}">Volver a iniciar sesión</a></p>
+      </th:block>
+
+      <th:block th:unless="${enlaceInvalido}">
+        <h1>Nueva contraseña</h1>
+        <p class="texto-suave mb-4">Elige la contraseña con la que vas a entrar de ahora en adelante.</p>
+
+        <form th:action="@{/restablecer}" th:object="${restablecer}" method="post" novalidate>
+          <input type="hidden" th:field="*{token}">
+
+          <div class="mb-3">
+            <label for="clave" class="form-label">Nueva contraseña</label>
+            <input type="password" id="clave" th:field="*{clave}" class="form-control"
+                   th:classappend="${#fields.hasErrors('clave')} ? 'is-invalid'"
+                   autocomplete="new-password" aria-describedby="ayudaClave" required autofocus>
+            <div id="ayudaClave" class="form-text" th:unless="${#fields.hasErrors('clave')}">
+              Mínimo 8 caracteres, con al menos una letra y un número.
+            </div>
+            <div class="invalid-feedback" th:errors="*{clave}"></div>
+          </div>
+
+          <div class="mb-4">
+            <label for="confirmarClave" class="form-label">Repite la nueva contraseña</label>
+            <input type="password" id="confirmarClave" th:field="*{confirmarClave}" class="form-control"
+                   th:classappend="${#fields.hasErrors('confirmarClave') or #fields.hasErrors('clavesCoinciden')} ? 'is-invalid'"
+                   autocomplete="new-password" required>
+            <div class="invalid-feedback" th:errors="*{confirmarClave}"></div>
+            <div class="invalid-feedback" th:unless="${#fields.hasErrors('confirmarClave')}"
+                 th:errors="*{clavesCoinciden}"></div>
+          </div>
+
+          <button type="submit" class="btn btn-boya btn-lg w-100">Guardar contraseña</button>
+        </form>
+      </th:block>
+    </div>
+  </section>
+
+</main>
+</body>
+</html>

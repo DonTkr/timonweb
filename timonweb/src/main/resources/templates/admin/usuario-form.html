@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${usuario.nuevo} ? 'Nuevo usuario' : 'Editar usuario', ~{::main})}">
+<body>
+<main>
+  <section class="bloque formulario">
+    <form th:action="@{/admin/usuarios/guardar}" th:object="${usuario}" method="post" novalidate>
+      <input type="hidden" th:field="*{idUsuario}">
+
+      <div class="mb-3">
+        <label for="nombreCompleto" class="form-label">Nombre completo</label>
+        <input type="text" id="nombreCompleto" th:field="*{nombreCompleto}" class="form-control"
+               th:classappend="${#fields.hasErrors('nombreCompleto')} ? 'is-invalid'" maxlength="120" required autofocus>
+        <div class="invalid-feedback" th:errors="*{nombreCompleto}"></div>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-sm-6">
+          <label for="documento" class="form-label">Documento <span class="texto-suave">(opcional)</span></label>
+          <input type="text" id="documento" th:field="*{documento}" class="form-control"
+                 th:classappend="${#fields.hasErrors('documento')} ? 'is-invalid'" inputmode="numeric" maxlength="20">
+          <div class="invalid-feedback" th:errors="*{documento}"></div>
+        </div>
+        <div class="col-sm-6">
+          <label for="telefono" class="form-label">Teléfono <span class="texto-suave">(opcional)</span></label>
+          <input type="tel" id="telefono" th:field="*{telefono}" class="form-control"
+                 th:classappend="${#fields.hasErrors('telefono')} ? 'is-invalid'" inputmode="numeric" maxlength="15">
+          <div class="invalid-feedback" th:errors="*{telefono}"></div>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="correo" class="form-label">Correo</label>
+        <input type="email" id="correo" th:field="*{correo}" class="form-control"
+               th:classappend="${#fields.hasErrors('correo')} ? 'is-invalid'" maxlength="120" required>
+        <div class="form-text" th:unless="${#fields.hasErrors('correo')}">Con este correo inicia sesión.</div>
+        <div class="invalid-feedback" th:errors="*{correo}"></div>
+      </div>
+
+      <div class="mb-3">
+        <label for="idRol" class="form-label">Rol</label>
+        <select id="idRol" th:field="*{idRol}" class="form-select"
+                th:classappend="${#fields.hasErrors('idRol')} ? 'is-invalid'" required>
+          <option value="">Elige un rol</option>
+          <option th:each="r : ${roles}" th:value="${r.idRol}" th:text="${r.descripcion}">Cajero del punto de venta</option>
+        </select>
+        <div class="invalid-feedback" th:errors="*{idRol}"></div>
+      </div>
+
+      <fieldset>
+        <legend th:text="*{nuevo} ? 'Contraseña' : 'Cambiar contraseña'">Contraseña</legend>
+        <label for="clave" class="form-label" th:text="*{nuevo} ? 'Contraseña inicial' : 'Nueva contraseña'">Contraseña</label>
+        <input type="password" id="clave" th:field="*{clave}" class="form-control"
+               th:classappend="${#fields.hasErrors('clave')} ? 'is-invalid'" autocomplete="new-password">
+        <div class="form-text" th:unless="${#fields.hasErrors('clave')}"
+             th:text="*{nuevo} ? 'Mínimo 8 caracteres, con al menos una letra y un número. Entrégasela al usuario en persona.'
+                               : 'Déjala vacía para conservar la actual.'">Mínimo 8 caracteres.</div>
+        <div class="invalid-feedback" th:errors="*{clave}"></div>
+      </fieldset>
+
+      <div class="botonera">
+        <button type="submit" class="btn btn-boya" th:text="*{nuevo} ? 'Crear usuario' : 'Guardar cambios'">Guardar cambios</button>
+        <a th:href="@{/admin/usuarios}" class="btn btn-outline-tinta">Cancelar</a>
+      </div>
+    </form>
+  </section>
+</main>
+</body>
+</html>

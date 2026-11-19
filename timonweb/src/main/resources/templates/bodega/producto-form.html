@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: layout(${producto.nuevo} ? 'Nuevo producto' : 'Editar producto', ~{::main})}">
+<body>
+<main>
+  <section class="bloque formulario">
+    <form th:action="@{/bodega/productos/guardar}" th:object="${producto}" method="post" novalidate>
+      <input type="hidden" th:field="*{idProducto}">
+
+      <div class="row g-3 mb-3">
+        <div class="col-sm-5">
+          <label for="codigo" class="form-label">Código de barras</label>
+          <input type="text" id="codigo" th:field="*{codigo}" class="form-control"
+                 th:classappend="${#fields.hasErrors('codigo')} ? 'is-invalid'" maxlength="30" required autofocus>
+          <div class="invalid-feedback" th:errors="*{codigo}"></div>
+        </div>
+        <div class="col-sm-7">
+          <label for="nombre" class="form-label">Nombre</label>
+          <input type="text" id="nombre" th:field="*{nombre}" class="form-control" placeholder="Arroz Diana 500 g"
+                 th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'" maxlength="120" required>
+          <div class="invalid-feedback" th:errors="*{nombre}"></div>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-sm-6">
+          <label for="idCategoria" class="form-label">Categoría</label>
+          <select id="idCategoria" th:field="*{idCategoria}" class="form-select"
+                  th:classappend="${#fields.hasErrors('idCategoria')} ? 'is-invalid'" required>
+            <option value="">Elige una categoría</option>
+            <option th:each="c : ${categorias}" th:value="${c.idCategoria}"
+                    th:text="${c.activo} ? ${c.nombre} : |${c.nombre} (inactiva)|">Lácteos</option>
+          </select>
+          <div class="invalid-feedback" th:errors="*{idCategoria}"></div>
+        </div>
+        <div class="col-sm-6">
+          <label for="idProveedor" class="form-label">Proveedor habitual <span class="texto-suave">(opcional)</span></label>
+          <select id="idProveedor" th:field="*{idProveedor}" class="form-select"
+                  th:classappend="${#fields.hasErrors('idProveedor')} ? 'is-invalid'">
+            <option value="">Sin proveedor</option>
+            <option th:each="pr : ${proveedores}" th:value="${pr.idProveedor}"
+                    th:text="${pr.activo} ? ${pr.nombre} : |${pr.nombre} (inactivo)|">Distribuidora Andina</option>
+          </select>
+          <div class="invalid-feedback" th:errors="*{idProveedor}"></div>
+        </div>
+      </div>
+
+      <fieldset>
+        <legend>Precio</legend>
+
+        <!-- Administrador: puede fijar precio, IVA y costo -->
+        <div class="row g-3" sec:authorize="hasRole('ADMIN')">
+          <div class="col-sm-4">
+            <label for="precioVenta" class="form-label">Precio de venta</label>
+            <div class="input-group has-validation">
+              <span class="input-group-text">$</span>
+              <input type="number" id="precioVenta" th:field="*{precioVenta}" class="form-control"
+                     th:classappend="${#fields.hasErrors('precioVenta')} ? 'is-invalid'" min="1" step="50" inputmode="numeric" required>
+              <div class="invalid-feedback" th:errors="*{precioVenta}"></div>
+            </div>
+            <div class="form-text">IVA incluido.</div>
+          </div>
+          <div class="col-sm-4">
+            <label for="porcentajeIva" class="form-label">Tarifa de IVA</label>
+            <select id="porcentajeIva" name="porcentajeIva" class="form-select"
+                    th:classappend="${#fields.hasErrors('porcentajeIva')} ? 'is-invalid'">
+              <option th:each="t : ${tarifasIva}" th:value="${t}" th:text="|${t} %|"
+                      th:selected="*{porcentajeIva} != null and *{porcentajeIva.intValue()} == ${t}">19 %</option>
+            </select>
+            <div class="invalid-feedback" th:errors="*{porcentajeIva}"></div>
+          </div>
+          <div class="col-sm-4">
+            <label for="costoReferencia" class="form-label">Costo de compra <span class="texto-suave">(opcional)</span></label>
+            <div class="input-group has-validation">
+              <span class="input-group-text">$</span>
+              <input type="number" id="costoReferencia" th:field="*{costoReferencia}" class="form-control"
+                     th:classappend="${#fields.hasErrors('costoReferencia')} ? 'is-invalid'" min="0" step="50" inputmode="numeric">
+              <div class="invalid-feedback" th:errors="*{costoReferencia}"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bodeguero: ve el precio pero no lo puede cambiar -->
+        <div sec:authorize="!hasRole('ADMIN')">
+          <div class="dato-fijo" th:if="${actual != null and actual.precioVenta.signum() > 0}">
+            <span class="precio" th:text="|$${#numbers.formatDecimal(actual.precioVenta, 1, 'POINT', 0, 'COMMA')}|">$3.200</span>
+            <span class="texto-suave" th:text="|IVA incluido (${actual.porcentajeIva.intValue()} %)|">IVA incluido (0 %)</span>
+          </div>
+          <p class="form-text mb-0">El precio, el IVA y el costo los asigna el Administrador.
+            <th:block th:if="${actual == null or actual.precioVenta.signum() <= 0}">Mientras no tenga precio, el producto queda inactivo.</th:block>
+          </p>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Inventario</legend>
+        <div class="row g-3">
+          <div class="col-sm-4">
+            <label for="stockMinimo" class="form-label">Stock mínimo</label>
+            <input type="number" id="stockMinimo" th:field="*{stockMinimo}" class="form-control"
+                   th:classappend="${#fields.hasErrors('stockMinimo')} ? 'is-invalid'" min="0" step="1" required>
+            <div class="form-text" th:unless="${#fields.hasErrors('stockMinimo')}">Por debajo de este número, se avisa para reponer.</div>
+            <div class="invalid-feedback" th:errors="*{stockMinimo}"></div>
+          </div>
+          <div class="col-sm-8">
+            <span class="form-label d-block">Stock actual</span>
+            <div class="dato-fijo" th:text="${actual != null} ? |${actual.stockActual} unidades| : '0 unidades'">40 unidades</div>
+            <div class="form-text">Cambia con las entradas de mercancía, las ventas y los ajustes de inventario.</div>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="botonera">
+        <button type="submit" class="btn btn-boya" th:text="*{nuevo} ? 'Crear producto' : 'Guardar cambios'">Guardar cambios</button>
+        <a th:href="@{/bodega/productos}" class="btn btn-outline-tinta">Cancelar</a>
+      </div>
+    </form>
+  </section>
+</main>
+</body>
+</html>

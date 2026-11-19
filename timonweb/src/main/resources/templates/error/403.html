@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/cabecera :: cabecera('Acceso denegado')}"></head>
+<body>
+<main class="contenido">
+  <h1 class="titulo-vista">Esta sección no está disponible para tu rol</h1>
+  <p>Tu usuario no tiene permiso para abrir esta página. Si crees que deberías tenerlo, pídeselo al administrador.</p>
+  <a class="btn btn-boya" th:href="@{/}">Volver a mi panel</a>
+</main>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!--
+  Layout de la aplicación autenticada. Uso en cada vista:
+  <html th:replace="~{fragments/layout :: layout('Título', ~{::main})}">
+-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:fragment="layout(titulo, contenido)">
+<head th:replace="~{fragments/cabecera :: cabecera(${titulo})}"></head>
+<body class="app">
+
+<aside class="barra" aria-label="Menú principal">
+  <a class="barra-marca" th:href="@{/}">
+    <span class="marca-nombre">El Ancla</span>
+    <span class="marca-sub">TimónWeb</span>
+  </a>
+
+  <nav class="barra-menu">
+    <a th:href="@{/admin}" sec:authorize="hasRole('ADMIN')"
+       th:classappend="${rutaActual == '/admin'} ? 'activo'">Panel general</a>
+    <a th:href="@{/admin/usuarios}" sec:authorize="hasRole('ADMIN')"
+       th:classappend="${#strings.startsWith(rutaActual, '/admin/usuarios')} ? 'activo'">Usuarios</a>
+    <a th:href="@{/caja}" sec:authorize="hasAnyRole('CAJERO','ADMIN')"
+       th:classappend="${#strings.startsWith(rutaActual, '/caja')} ? 'activo'">Caja</a>
+    <a th:href="@{/bodega}" sec:authorize="hasAnyRole('BODEGUERO','ADMIN')"
+       th:classappend="${rutaActual == '/bodega'} ? 'activo'">Bodega</a>
+    <a th:href="@{/bodega/productos}" sec:authorize="hasAnyRole('BODEGUERO','ADMIN')"
+       th:classappend="${#strings.startsWith(rutaActual, '/bodega/productos')} ? 'activo'">Productos</a>
+    <a th:href="@{/bodega/categorias}" sec:authorize="hasAnyRole('BODEGUERO','ADMIN')"
+       th:classappend="${#strings.startsWith(rutaActual, '/bodega/categorias')} ? 'activo'">Categorías</a>
+    <a th:href="@{/compras}" sec:authorize="hasAnyRole('COMPRAS','ADMIN')"
+       th:classappend="${rutaActual == '/compras'} ? 'activo'">Compras</a>
+    <a th:href="@{/compras/proveedores}" sec:authorize="hasAnyRole('COMPRAS','ADMIN')"
+       th:classappend="${#strings.startsWith(rutaActual, '/compras/proveedores')} ? 'activo'">Proveedores</a>
+    <a th:href="@{/cliente}" sec:authorize="hasRole('CLIENTE')"
+       th:classappend="${#strings.startsWith(rutaActual, '/cliente')} ? 'activo'">Mis pedidos</a>
+    <a th:href="@{/catalogo}"
+       th:classappend="${#strings.startsWith(rutaActual, '/catalogo')} ? 'activo'">Catálogo</a>
+  </nav>
+
+  <div class="barra-pie">
+    <span class="barra-usuario" sec:authentication="name">usuario@elancla.test</span>
+    <form th:action="@{/salir}" method="post">
+      <button type="submit" class="btn-salir">Salir</button>
+    </form>
+  </div>
+</aside>
+
+<div class="contenido">
+  <h1 class="titulo-vista" th:text="${titulo}">Título</h1>
+  <th:block th:replace="${contenido}"></th:block>
+</div>
+
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script>
+  // Pide confirmación antes de inactivar (formularios con data-confirmar). Sin llamadas al servidor.
+  document.addEventListener('submit', function (e) {
+    var msg = e.target.getAttribute('data-confirmar');
+    if (msg && !window.confirm(msg)) e.preventDefault();
+  });
+</script>
+</body>
+</html>
+

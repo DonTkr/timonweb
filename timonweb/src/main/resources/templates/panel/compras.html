@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Compras', ~{::main})}">
+<body>
+<main>
+  <section th:replace="~{fragments/tablas :: stockBajo(${stockBajo})}"></section>
+
+  <section class="bloque">
+    <h2>Proveedores activos</h2>
+    <p class="texto-suave mb-0" th:if="${#lists.isEmpty(proveedores)}">Todavía no hay proveedores registrados.</p>
+    <ul class="list-unstyled mb-0" th:unless="${#lists.isEmpty(proveedores)}">
+      <li th:each="pr : ${proveedores}" class="py-1">
+        <strong th:text="${pr.nombre}">Distribuidora Andina</strong>
+        <span class="texto-suave ms-2" th:if="${pr.telefono}" th:text="${pr.telefono}">6076543210</span>
+      </li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

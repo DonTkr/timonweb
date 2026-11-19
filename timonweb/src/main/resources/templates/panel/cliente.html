@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Mis pedidos', ~{::main})}">
+<body>
+<main>
+  <section class="bloque">
+    <h2>Pedidos para recoger en tienda</h2>
+    <p>Aún no tienes pedidos. Revisa el catálogo para ver precios y disponibilidad.</p>
+    <a class="btn btn-boya" th:href="@{/catalogo}">Ver catálogo</a>
+  </section>
+</main>
+</body>
+</html>

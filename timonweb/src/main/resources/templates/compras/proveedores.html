@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Proveedores', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-vista">
+    <p class="texto-suave">Un proveedor inactivo no aparece en nuevas órdenes de compra, pero sus compras siguen consultables.</p>
+    <a th:href="@{/compras/proveedores/nuevo}" class="btn btn-boya">Nuevo proveedor</a>
+  </div>
+
+  <th:block th:replace="~{fragments/crud :: avisos}"></th:block>
+
+  <form class="filtros row g-3 align-items-end" th:action="@{/compras/proveedores}" method="get" role="search">
+    <div class="col-sm">
+      <label for="q" class="form-label">Buscar</label>
+      <input type="search" id="q" name="q" th:value="${q}" class="form-control" placeholder="Nombre o NIT">
+    </div>
+    <th:block th:replace="~{fragments/crud :: filtroEstado(${estado})}"></th:block>
+    <div class="col-sm-auto"><button type="submit" class="btn btn-outline-tinta">Filtrar</button></div>
+  </form>
+
+  <section class="bloque">
+    <p class="conteo" th:text="${#lists.size(lista)} == 1 ? '1 proveedor' : |${#lists.size(lista)} proveedores|">1 proveedor</p>
+    <p class="texto-suave mb-0" th:if="${#lists.isEmpty(lista)}">Ningún proveedor coincide con el filtro.</p>
+    <div class="table-responsive" th:unless="${#lists.isEmpty(lista)}">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr><th>Proveedor</th><th>Teléfono</th><th>Correo</th><th>Estado</th><th class="text-end">Acciones</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="p : ${lista}" th:classappend="${!p.activo} ? 'fila-inactiva'">
+            <td>
+              <span th:text="${p.nombre}">Distribuidora Andina</span>
+              <br th:if="${p.nit}"><small class="texto-suave" th:if="${p.nit}" th:text="|NIT ${p.nit}|">NIT 900123456-7</small>
+            </td>
+            <td th:text="${p.telefono} ?: '—'">6076543210</td>
+            <td th:text="${p.correo} ?: '—'">ventas@andina.test</td>
+            <td><span th:replace="~{fragments/crud :: estado(${p.activo})}"></span></td>
+            <td>
+              <div class="acciones">
+                <a class="btn btn-sm btn-outline-tinta" th:href="@{/compras/proveedores/{id}/editar(id=${p.idProveedor})}">Editar</a>
+                <form th:replace="~{fragments/crud :: cambioEstado(|/compras/proveedores/${p.idProveedor}|, ${p.activo}, ${p.nombre})}"></form>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

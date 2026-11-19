@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Panel general', ~{::main})}">
+<body>
+<main>
+  <div class="cifras">
+    <div><span class="cifra-valor" th:text="${totalProductos}">0</span><span class="cifra-texto">productos</span></div>
+    <div><span class="cifra-valor" th:text="${totalProveedores}">0</span><span class="cifra-texto">proveedores</span></div>
+    <div><span class="cifra-valor" th:text="${totalUsuarios}">0</span><span class="cifra-texto">usuarios</span></div>
+  </div>
+  <section th:replace="~{fragments/tablas :: stockBajo(${stockBajo})}"></section>
+</main>
+</body>
+</html>

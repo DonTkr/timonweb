@@ -56,14 +56,19 @@ public class ProductoForm {
         f.nombre = p.getNombre();
         f.idCategoria = p.getCategoria().getIdCategoria();
         f.idProveedor = p.getProveedor() == null ? null : p.getProveedor().getIdProveedor();
-        f.precioVenta = p.getPrecioVenta();
-        f.porcentajeIva = p.getPorcentajeIva();
-        f.costoReferencia = p.getCostoReferencia();
+        // En pesos no hay centavos: 3200.00 se muestra como 3200 en el formulario.
+        f.precioVenta = sinCentavos(p.getPrecioVenta());
+        f.porcentajeIva = sinCentavos(p.getPorcentajeIva());
+        f.costoReferencia = sinCentavos(p.getCostoReferencia());
         f.stockMinimo = p.getStockMinimo();
         return f;
     }
 
     public boolean isNuevo() { return idProducto == null; }
+
+    private static BigDecimal sinCentavos(BigDecimal valor) {
+        return valor == null ? null : valor.setScale(0, java.math.RoundingMode.HALF_UP);
+    }
 
     private static String limpio(String valor) { return valor == null ? null : valor.trim(); }
 

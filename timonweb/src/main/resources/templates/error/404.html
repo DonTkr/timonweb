@@ -2,10 +2,10 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/cabecera :: cabecera('No encontrado')}"></head>
 <body>
-<main class="contenido">
+<main class="pagina-error">
   <h1 class="titulo-vista">No encontramos lo que buscas</h1>
-  <p>La página o el registro no existe. Puede que el enlace esté mal escrito o que el registro se haya eliminado.</p>
-  <a class="btn btn-boya" th:href="@{/}">Volver a mi panel</a>
+  <p class="texto-suave mb-4">La página o el registro no existe. Puede que el enlace esté mal escrito o que el registro se haya eliminado.</p>
+  <a class="btn btn-boya mx-auto" th:href="@{/}">Volver a mi panel</a>
 </main>
 </body>
 </html>

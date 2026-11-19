@@ -55,12 +55,12 @@ public class DatosIniciales {
             categorias.save(new Categoria("Aseo"));
             categorias.save(new Categoria("Bebidas"));
 
-            Proveedor andina = proveedores.save(
-                    new Proveedor("Distribuidora Andina", "900123456-7", "6076543210"));
+            Proveedor robles = proveedores.save(
+                    new Proveedor("Surtimayor Los Robles S.A.S.", "901458732-4", "6076912045"));
 
-            productos.save(producto("7702511", "Arroz Diana 500 g", granos, "3200", "0", "2600", 40, 10, andina));
-            productos.save(producto("7701018", "Aceite Premier 1 L", aceites, "11900", "19", "9800", 18, 6, andina));
-            productos.save(producto("7702129", "Leche Alquería 1 L", lacteos, "4500", "0", "3700", 4, 12, andina));
+            productos.save(producto("7702511", "Arroz blanco 500 g", granos, "3200", "0", "2600", 40, 10, robles));
+            productos.save(producto("7701018", "Aceite de girasol 1 L", aceites, "11900", "19", "9800", 18, 6, robles));
+            productos.save(producto("7702129", "Leche entera 1 L", lacteos, "4500", "0", "3700", 4, 12, robles));
         };
     }
 

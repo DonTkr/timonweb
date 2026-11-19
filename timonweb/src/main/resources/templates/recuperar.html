@@ -4,16 +4,7 @@
 <body>
 <main class="acceso">
 
-  <section class="acceso-marca" aria-hidden="true">
-    <div class="etiqueta">
-      <p class="etiqueta-negocio">Minimercado El Ancla</p>
-      <p class="etiqueta-nombre">TimónWeb</p>
-      <div class="etiqueta-linea">
-        <span class="etiqueta-codigo">Enlace válido por</span>
-        <span class="etiqueta-precio">30 min</span>
-      </div>
-    </div>
-  </section>
+  <header th:replace="~{fragments/marca :: marca}"></header>
 
   <section class="acceso-form">
     <div class="caja">
@@ -25,7 +16,7 @@
           te enviamos un enlace para elegir una nueva contraseña. Vence en 30 minutos.
         </div>
         <p class="texto-suave">Si no lo ves en unos minutos, revisa la carpeta de spam o vuelve a pedirlo.</p>
-        <p class="mt-4"><a th:href="@{/login}">Volver a iniciar sesión</a></p>
+        <p class="acceso-pie"><a th:href="@{/login}">Volver a iniciar sesión</a></p>
       </th:block>
 
       <th:block th:unless="${enviado}">
@@ -42,7 +33,7 @@
           <button type="submit" class="btn btn-boya btn-lg w-100">Enviar enlace</button>
         </form>
 
-        <p class="mt-4"><a th:href="@{/login}">Volver a iniciar sesión</a></p>
+        <p class="acceso-pie"><a th:href="@{/login}">Volver a iniciar sesión</a></p>
       </th:block>
     </div>
   </section>

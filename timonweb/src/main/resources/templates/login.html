@@ -4,16 +4,7 @@
 <body>
 <main class="acceso">
 
-  <section class="acceso-marca" aria-hidden="true">
-    <div class="etiqueta">
-      <p class="etiqueta-negocio">Minimercado El Ancla</p>
-      <p class="etiqueta-nombre">TimónWeb</p>
-      <div class="etiqueta-linea">
-        <span class="etiqueta-codigo">Inventario y caja</span>
-        <span class="etiqueta-precio">Cra. 12 # 34-56</span>
-      </div>
-    </div>
-  </section>
+  <header th:replace="~{fragments/marca :: marca}"></header>
 
   <section class="acceso-form">
     <div class="caja">
@@ -47,8 +38,10 @@
         <button type="submit" class="btn btn-boya btn-lg w-100">Entrar</button>
       </form>
 
-      <p class="mt-4 mb-1"><a th:href="@{/recuperar}">Olvidé mi contraseña</a></p>
-      <p>¿Eres cliente nuevo? <a th:href="@{/registro}">Crea tu cuenta</a></p>
+      <div class="acceso-pie">
+        <p><a th:href="@{/recuperar}">¿Olvidaste tu contraseña?</a></p>
+        <p class="texto-suave">¿Eres cliente nuevo? <a th:href="@{/registro}">Crea tu cuenta</a></p>
+      </div>
     </div>
   </section>
 

@@ -30,11 +30,11 @@
         <tbody>
           <tr th:each="p : ${lista}" th:classappend="${!p.activo} ? 'fila-inactiva'">
             <td>
-              <span th:text="${p.nombre}">Distribuidora Andina</span>
+              <span th:text="${p.nombre}">Surtimayor Los Robles S.A.S.</span>
               <br th:if="${p.nit}"><small class="texto-suave" th:if="${p.nit}" th:text="|NIT ${p.nit}|">NIT 900123456-7</small>
             </td>
             <td th:text="${p.telefono} ?: '—'">6076543210</td>
-            <td th:text="${p.correo} ?: '—'">ventas@andina.test</td>
+            <td th:text="${p.correo} ?: '—'">pedidos@losrobles.test</td>
             <td><span th:replace="~{fragments/crud :: estado(${p.activo})}"></span></td>
             <td>
               <div class="acciones">

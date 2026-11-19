@@ -17,7 +17,7 @@
         </div>
         <div class="col-sm-7">
           <label for="nombre" class="form-label">Nombre</label>
-          <input type="text" id="nombre" th:field="*{nombre}" class="form-control" placeholder="Arroz Diana 500 g"
+          <input type="text" id="nombre" th:field="*{nombre}" class="form-control" placeholder="Arroz blanco 500 g"
                  th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'" maxlength="120" required>
           <div class="invalid-feedback" th:errors="*{nombre}"></div>
         </div>
@@ -40,7 +40,7 @@
                   th:classappend="${#fields.hasErrors('idProveedor')} ? 'is-invalid'">
             <option value="">Sin proveedor</option>
             <option th:each="pr : ${proveedores}" th:value="${pr.idProveedor}"
-                    th:text="${pr.activo} ? ${pr.nombre} : |${pr.nombre} (inactivo)|">Distribuidora Andina</option>
+                    th:text="${pr.activo} ? ${pr.nombre} : |${pr.nombre} (inactivo)|">Surtimayor Los Robles S.A.S.</option>
           </select>
           <div class="invalid-feedback" th:errors="*{idProveedor}"></div>
         </div>

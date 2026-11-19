@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<!-- Ícono de la app (un ancla) y encabezado de marca de las pantallas de acceso -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<span th:fragment="icono" class="marca-icono" aria-hidden="true">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="5" r="2.2"/>
+    <path d="M12 7.2V21"/>
+    <path d="M8.5 11h7"/>
+    <path d="M4.5 13.5c0 4.2 3.4 7.5 7.5 7.5s7.5-3.3 7.5-7.5"/>
+    <path d="M3 15l1.5-1.5L6 15M18 15l1.5-1.5L21 15"/>
+  </svg>
+</span>
+
+<header th:fragment="marca" class="acceso-marca">
+  <span th:replace="~{fragments/marca :: icono}"></span>
+  <span class="marca-nombre">TimónWeb</span>
+  <span class="marca-sub">Minimercado El Ancla</span>
+</header>
+
+</body>
+</html>

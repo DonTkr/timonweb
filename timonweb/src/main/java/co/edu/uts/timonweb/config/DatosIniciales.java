@@ -16,6 +16,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 /**
  * Carga los datos semilla la primera vez que arranca la aplicación sobre una base vacía:
@@ -25,7 +26,18 @@ import java.math.BigDecimal;
 public class DatosIniciales {
 
     /** Clave de todos los usuarios de prueba. Cambiarla antes de cualquier uso real. */
-    static final String CLAVE_DEMO = "Ancla2026*";
+    public static final String CLAVE_DEMO = "Ancla2026*";
+
+    /** Usuario de prueba de un rol. La pantalla de login los ofrece como atajos (app.atajos-acceso). */
+    public record CuentaDemo(String etiqueta, String correo) {
+    }
+
+    public static final List<CuentaDemo> CUENTAS_DEMO = List.of(
+            new CuentaDemo("Administrador", "admin@elancla.test"),
+            new CuentaDemo("Cajero", "cajero@elancla.test"),
+            new CuentaDemo("Bodeguero", "bodega@elancla.test"),
+            new CuentaDemo("Compras", "compras@elancla.test"),
+            new CuentaDemo("Cliente", "cliente@elancla.test"));
 
     @Bean
     CommandLineRunner cargarDatosSemilla(RolRepository roles, UsuarioRepository usuarios,
@@ -43,11 +55,11 @@ public class DatosIniciales {
             Rol cliente = roles.save(new Rol(Rol.CLIENTE, "Cliente del portal web"));
 
             String hash = codificador.encode(CLAVE_DEMO);
-            usuarios.save(usuario("Administrador El Ancla", "admin@elancla.test", hash, admin));
-            usuarios.save(usuario("Cajero de turno", "cajero@elancla.test", hash, cajero));
-            usuarios.save(usuario("Bodeguero principal", "bodega@elancla.test", hash, bodeguero));
-            usuarios.save(usuario("Jefe de compras", "compras@elancla.test", hash, compras));
-            usuarios.save(usuario("Cliente de prueba", "cliente@elancla.test", hash, cliente));
+            usuarios.save(usuario("Administrador El Ancla", CUENTAS_DEMO.get(0).correo(), hash, admin));
+            usuarios.save(usuario("Cajero de turno", CUENTAS_DEMO.get(1).correo(), hash, cajero));
+            usuarios.save(usuario("Bodeguero principal", CUENTAS_DEMO.get(2).correo(), hash, bodeguero));
+            usuarios.save(usuario("Jefe de compras", CUENTAS_DEMO.get(3).correo(), hash, compras));
+            usuarios.save(usuario("Cliente de prueba", CUENTAS_DEMO.get(4).correo(), hash, cliente));
 
             Categoria granos = categorias.save(new Categoria("Granos y abarrotes"));
             Categoria lacteos = categorias.save(new Categoria("Lácteos"));

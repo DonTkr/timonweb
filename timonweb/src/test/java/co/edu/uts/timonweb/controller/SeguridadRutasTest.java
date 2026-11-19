@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -30,6 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @WebMvcTest(controllers = InicioController.class)
 @Import(SeguridadConfig.class)
+@TestPropertySource(properties = "app.atajos-acceso=true")
 class SeguridadRutasTest {
 
     @Autowired
@@ -109,6 +111,18 @@ class SeguridadRutasTest {
     @DisplayName("Las páginas públicas no piden sesión")
     void paginasPublicas() throws Exception {
         mvc.perform(get("/login")).andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("El login ofrece un atajo por cada uno de los 5 roles de prueba")
+    void atajosDelLogin() throws Exception {
+        String html = mvc.perform(get("/login")).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(html).contains("Entrar con una cuenta de prueba");
+        for (String correo : new String[]{"admin", "cajero", "bodega", "compras", "cliente"}) {
+            assertThat(html).contains("value=\"" + correo + "@elancla.test\"");
+        }
     }
 
     @ParameterizedTest(name = "{0} aterriza en {1}")

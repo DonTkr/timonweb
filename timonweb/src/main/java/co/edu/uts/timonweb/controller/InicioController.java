@@ -1,10 +1,12 @@
 package co.edu.uts.timonweb.controller;
 
+import co.edu.uts.timonweb.config.DatosIniciales;
 import co.edu.uts.timonweb.model.Rol;
 import co.edu.uts.timonweb.repository.CategoriaRepository;
 import co.edu.uts.timonweb.repository.ProductoRepository;
 import co.edu.uts.timonweb.repository.ProveedorRepository;
 import co.edu.uts.timonweb.repository.UsuarioRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -24,17 +26,25 @@ public class InicioController {
     private final ProductoRepository productos;
     private final ProveedorRepository proveedores;
     private final CategoriaRepository categorias;
+    /** Atajos de la demo en el login: un clic entra con el usuario de prueba de cada rol. */
+    private final boolean atajosAcceso;
 
     public InicioController(UsuarioRepository usuarios, ProductoRepository productos,
-                            ProveedorRepository proveedores, CategoriaRepository categorias) {
+                            ProveedorRepository proveedores, CategoriaRepository categorias,
+                            @Value("${app.atajos-acceso:false}") boolean atajosAcceso) {
         this.usuarios = usuarios;
         this.productos = productos;
         this.proveedores = proveedores;
         this.categorias = categorias;
+        this.atajosAcceso = atajosAcceso;
     }
 
     @GetMapping("/login")
-    public String login() {
+    public String login(Model model) {
+        if (atajosAcceso) {
+            model.addAttribute("cuentasDemo", DatosIniciales.CUENTAS_DEMO);
+            model.addAttribute("claveDemo", DatosIniciales.CLAVE_DEMO);
+        }
         return "login";
     }
 

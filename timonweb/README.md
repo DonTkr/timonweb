@@ -22,7 +22,7 @@ La base de datos es PostgreSQL en la nube (Supabase), así que no hay que instal
    ```powershell
    .\mvnw.cmd spring-boot:run
    ```
-5. Abre http://localhost:8080. Las tablas se crean solas y, si la base está vacía, se cargan los datos semilla.
+5. Abre http://localhost:8100. Las tablas se crean solas y, si la base está vacía, se cargan los datos semilla.
 
 El plan gratuito de Supabase pausa el proyecto si pasa 7 días sin uso. Se reactiva desde el dashboard. Revísalo antes de cada demo.
 

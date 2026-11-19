@@ -42,6 +42,20 @@
         <p><a th:href="@{/recuperar}">¿Olvidaste tu contraseña?</a></p>
         <p class="texto-suave">¿Eres cliente nuevo? <a th:href="@{/registro}">Crea tu cuenta</a></p>
       </div>
+
+      <!-- Atajos de la demo: cada botón envía su propio formulario con el usuario de prueba del rol.
+           Se apagan con app.atajos-acceso=false. -->
+      <details class="atajos" th:if="${cuentasDemo}">
+        <summary>Entrar con una cuenta de prueba</summary>
+        <div class="atajos-lista">
+          <form th:each="cuenta : ${cuentasDemo}" th:action="@{/login}" method="post">
+            <input type="hidden" name="correo" th:value="${cuenta.correo}">
+            <input type="hidden" name="clave" th:value="${claveDemo}">
+            <button type="submit" class="btn btn-sm btn-outline-tinta" th:text="${cuenta.etiqueta}"
+                    th:title="${cuenta.correo}">Rol</button>
+          </form>
+        </div>
+      </details>
     </div>
   </section>
 

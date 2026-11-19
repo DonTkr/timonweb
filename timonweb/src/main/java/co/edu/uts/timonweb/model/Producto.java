@@ -71,7 +71,12 @@ public class Producto {
      * Solo se llama desde MovimientoInventario.registrar, para que todo cambio quede en el kardex.
      */
     int moverStock(int cantidad) {
-        int nuevo = stockActual + cantidad;
+        int nuevo;
+        try {
+            nuevo = Math.addExact(stockActual, cantidad); // nunca se desborda en silencio
+        } catch (ArithmeticException e) {
+            throw new ReglaNegocioException("La cantidad de " + nombre + " supera el máximo permitido.");
+        }
         if (nuevo < 0) {
             throw new ReglaNegocioException("No hay suficiente stock de " + nombre + ": hay "
                     + stockActual + (stockActual == 1 ? " unidad" : " unidades")

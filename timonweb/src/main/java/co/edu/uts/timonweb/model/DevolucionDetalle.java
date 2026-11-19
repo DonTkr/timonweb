@@ -40,6 +40,9 @@ public class DevolucionDetalle {
     }
 
     public DevolucionDetalle(VentaDetalle ventaDetalle, int cantidadBuenEstado, int cantidadDanada) {
+        if (cantidadBuenEstado < 0 || cantidadDanada < 0) {
+            throw new ReglaNegocioException("Las cantidades devueltas no pueden ser negativas.");
+        }
         this.ventaDetalle = ventaDetalle;
         this.cantidadBuenEstado = cantidadBuenEstado;
         this.cantidadDanada = cantidadDanada;

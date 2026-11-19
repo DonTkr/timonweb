@@ -299,8 +299,10 @@ public class CajaController {
                 Devolucion dev = new Devolucion(venta, turno, cajero, m);
                 for (VentaDetalle det : venta.getDetalles()) {
                     int[] u = unidades.getOrDefault(det.getIdDetalle(), new int[2]);
-                    if (u[0] + u[1] == 0) continue;
-                    det.devolver(u[0] + u[1]); // impide devolver más de lo vendido
+                    // Cada valor ya llega entre 0 y Filtros.CANTIDAD_MAXIMA, así que la suma no se desborda.
+                    int total = Math.addExact(u[0], u[1]);
+                    if (total == 0) continue;
+                    det.devolver(total); // rechaza cantidades no positivas o mayores que lo que queda por devolver
                     dev.agregar(new DevolucionDetalle(det, u[0], u[1]));
                 }
                 dev = devoluciones.save(dev);

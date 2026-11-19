@@ -40,10 +40,18 @@ final class Filtros {
         return auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_" + rol));
     }
 
-    /** Número entero de un campo de formulario; vacío o inválido cuenta como 0. */
+    /** Límite de cualquier cantidad que llegue de un formulario: evita desbordes al sumar enteros. */
+    static final int CANTIDAD_MAXIMA = 1_000_000;
+
+    /**
+     * Número entero de un campo de formulario. Vacío cuenta como 0; un valor inválido, negativo
+     * o mayor que CANTIDAD_MAXIMA devuelve -1 para que el controlador lo rechace.
+     */
     static int entero(String valor) {
         try {
-            return valor == null || valor.isBlank() ? 0 : Integer.parseInt(valor.trim());
+            if (valor == null || valor.isBlank()) return 0;
+            int n = Integer.parseInt(valor.trim());
+            return n < 0 || n > CANTIDAD_MAXIMA ? -1 : n;
         } catch (NumberFormatException e) {
             return -1;
         }

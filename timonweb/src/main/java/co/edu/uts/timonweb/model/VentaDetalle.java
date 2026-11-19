@@ -60,6 +60,9 @@ public class VentaDetalle {
 
     /** Suma unidades devueltas; nunca más de lo vendido (SDD-20). */
     public void devolver(int unidades) {
+        if (unidades <= 0) {
+            throw new ReglaNegocioException("La cantidad a devolver de " + producto.getNombre() + " debe ser mayor que cero.");
+        }
         if (unidades > getDevolvible()) {
             int quedan = getDevolvible();
             throw new ReglaNegocioException("De " + producto.getNombre() + " se vendieron " + cantidad

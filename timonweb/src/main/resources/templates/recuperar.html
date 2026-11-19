@@ -31,10 +31,6 @@
       <th:block th:unless="${enviado}">
         <p class="texto-suave mb-4">Escribe el correo de tu cuenta y te enviaremos un enlace para elegir una nueva contraseña.</p>
 
-        <div class="alert alert-danger" th:if="${errorEnvio}" role="alert">
-          No se pudo enviar el correo en este momento. Intenta de nuevo en unos minutos.
-        </div>
-
         <form th:action="@{/recuperar}" method="post" novalidate>
           <div class="mb-4">
             <label for="correoUsuario" class="form-label">Correo</label>

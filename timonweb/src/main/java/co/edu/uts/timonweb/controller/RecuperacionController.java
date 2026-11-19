@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -48,13 +48,16 @@ public class RecuperacionController {
     private final PasswordEncoder codificador;
     private final JavaMailSender correo;
     private final String remitente;
+    private final String urlBase;
 
     public RecuperacionController(UsuarioRepository usuarios, PasswordEncoder codificador, JavaMailSender correo,
-                                  @Value("${spring.mail.username:}") String remitente) {
+                                  @Value("${spring.mail.username:}") String remitente,
+                                  @Value("${app.url-base}") String urlBase) {
         this.usuarios = usuarios;
         this.codificador = codificador;
         this.correo = correo;
         this.remitente = remitente;
+        this.urlBase = urlBase;
     }
 
     @GetMapping("/recuperar")
@@ -81,9 +84,9 @@ public class RecuperacionController {
             try {
                 enviarEnlace(u, token);
             } catch (MailException e) {
+                // Solo queda en el registro del servidor: si la pantalla mostrara el fallo,
+                // delataría que ese correo sí tiene cuenta.
                 log.error("No se pudo enviar el correo de recuperación a {}", u.getCorreo(), e);
-                model.addAttribute("errorEnvio", true);
-                return "recuperar";
             }
         }
         // Mismo mensaje exista o no la cuenta: así nadie puede averiguar qué correos están registrados.
@@ -133,7 +136,7 @@ public class RecuperacionController {
     }
 
     private void enviarEnlace(Usuario u, String token) {
-        String enlace = ServletUriComponentsBuilder.fromCurrentContextPath()
+        String enlace = UriComponentsBuilder.fromUriString(urlBase)
                 .path("/restablecer").queryParam("token", token).toUriString();
 
         SimpleMailMessage mensaje = new SimpleMailMessage();

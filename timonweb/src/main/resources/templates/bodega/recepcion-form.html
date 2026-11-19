@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(|Recibir ${compra.codigo}|, ~{::main})}">
+<body>
+<main>
+  <th:block th:replace="~{fragments/crud :: avisos}"></th:block>
+
+  <section class="bloque">
+    <dl class="ficha">
+      <div><dt>Proveedor</dt><dd th:text="${compra.proveedor.nombre}">Surtimayor Los Robles S.A.S.</dd></div>
+      <div><dt>Orden del</dt><dd th:text="${#temporals.format(compra.fecha, 'd MMM yyyy')}">18 nov 2026</dd></div>
+      <div><dt>Estado</dt><dd><span th:replace="~{fragments/formato :: estadoCompra(${compra.estado})}"></span></dd></div>
+    </dl>
+  </section>
+
+  <form th:action="@{/bodega/recepciones/{id}(id=${compra.idCompra})}" method="post" novalidate th:if="${compra.porRecibir}">
+    <section class="bloque">
+      <h2>¿Cuánto llegó?</h2>
+      <p class="texto-suave">Cada casilla viene con lo que falta por recibir. Si llegó menos, corrígela: la orden quedará recibida en parte.</p>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead><tr><th>Producto</th><th class="text-end">Pedido</th><th class="text-end">Ya recibido</th><th class="text-end">Llegó ahora</th></tr></thead>
+          <tbody>
+            <tr th:each="d : ${compra.detalles}" th:classappend="${d.pendiente == 0} ? 'fila-inactiva'">
+              <td><label th:for="|rec_${d.idDetalle}|" th:text="${d.producto.nombre}">Arroz blanco 500 g</label><br>
+                  <small class="texto-suave" th:text="|Stock actual: ${d.producto.stockActual}|">Stock actual: 4</small></td>
+              <td class="text-end" th:text="${d.cantidadPedida}">48</td>
+              <td class="text-end" th:text="${d.cantidadRecibida}">0</td>
+              <td class="text-end">
+                <input th:if="${d.pendiente > 0}" type="number" class="form-control campo-cantidad" inputmode="numeric"
+                       min="0" step="1" th:max="${d.pendiente}" th:id="|rec_${d.idDetalle}|" th:name="|rec_${d.idDetalle}|"
+                       th:value="${d.pendiente}">
+                <span th:unless="${d.pendiente > 0}" class="estado estado-activo">Completo</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <div class="botonera">
+      <button type="submit" class="btn btn-boya">Registrar recepción</button>
+      <a th:href="@{/bodega/recepciones}" class="btn btn-outline-tinta">Cancelar</a>
+    </div>
+  </form>
+
+  <div class="botonera" th:unless="${compra.porRecibir}">
+    <a th:href="@{/bodega/recepciones}" class="btn btn-outline-tinta">Volver a recepciones</a>
+  </div>
+</main>
+</body>
+</html>

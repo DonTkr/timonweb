@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(|Orden ${compra.codigo}|, ~{::main})}">
+<body>
+<main>
+  <th:block th:replace="~{fragments/crud :: avisos}"></th:block>
+
+  <section class="bloque">
+    <dl class="ficha">
+      <div><dt>Estado</dt><dd><span th:replace="~{fragments/formato :: estadoCompra(${compra.estado})}"></span></dd></div>
+      <div><dt>Proveedor</dt><dd th:text="${compra.proveedor.nombre}">Surtimayor Los Robles S.A.S.</dd></div>
+      <div><dt>Fecha</dt><dd th:text="${#temporals.format(compra.fecha, 'd MMM yyyy, h:mm a')}">18 nov 2026</dd></div>
+      <div><dt>Creada por</dt><dd th:text="${compra.creadoPor.nombreCompleto}">Jefe de compras</dd></div>
+    </dl>
+    <p class="texto-suave mt-3 mb-0" th:if="${compra.observacion}" th:text="${compra.observacion}">Observación</p>
+  </section>
+
+  <section class="bloque">
+    <h2>Productos</h2>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>Producto</th><th class="text-end">Pedido</th><th class="text-end">Recibido</th><th class="text-end">Costo unitario</th><th class="text-end">Subtotal</th></tr></thead>
+        <tbody>
+          <tr th:each="d : ${compra.detalles}">
+            <td><span th:text="${d.producto.nombre}">Arroz blanco 500 g</span><br><small class="texto-suave" th:text="${d.producto.codigo}">7702511</small></td>
+            <td class="text-end" th:text="${d.cantidadPedida}">48</td>
+            <td class="text-end" th:classappend="${d.pendiente > 0} ? 'texto-suave'" th:text="${d.cantidadRecibida}">40</td>
+            <td class="text-end"><span th:replace="~{fragments/formato :: pesos(${d.costoUnitario})}"></span></td>
+            <td class="text-end"><span th:replace="~{fragments/formato :: pesos(${d.subtotal})}"></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="totales">
+      <div><span>Unidades recibidas</span><strong th:text="|${compra.unidadesRecibidas} de ${compra.unidadesPedidas}|">40 de 48</strong></div>
+      <div><span>Total de la orden</span><strong><span th:replace="~{fragments/formato :: pesos(${compra.total})}"></span></strong></div>
+    </div>
+  </section>
+
+  <div class="botonera">
+    <a th:href="@{/compras/ordenes}" class="btn btn-outline-tinta">Volver a las órdenes</a>
+  </div>
+</main>
+</body>
+</html>

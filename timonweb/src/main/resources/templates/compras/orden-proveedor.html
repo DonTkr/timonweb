@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Nueva orden de compra', ~{::main})}">
+<body>
+<main>
+  <section class="bloque formulario">
+    <h2>¿A qué proveedor le compras?</h2>
+    <p class="texto-suave" th:if="${#lists.isEmpty(proveedores)}">
+      No hay proveedores activos. <a th:href="@{/compras/proveedores/nuevo}">Crea uno</a> para poder hacer órdenes.
+    </p>
+    <form th:action="@{/compras/ordenes/nueva}" method="get" th:unless="${#lists.isEmpty(proveedores)}">
+      <label for="proveedor" class="form-label">Proveedor</label>
+      <select id="proveedor" name="proveedor" class="form-select" required autofocus>
+        <option value="">Elige un proveedor</option>
+        <option th:each="p : ${proveedores}" th:value="${p.idProveedor}" th:text="${p.nombre}">Surtimayor Los Robles S.A.S.</option>
+      </select>
+      <div class="botonera">
+        <button type="submit" class="btn btn-boya">Continuar</button>
+        <a th:href="@{/compras/ordenes}" class="btn btn-outline-tinta">Cancelar</a>
+      </div>
+    </form>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(|Devolución de ${venta.numero}|, ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-vista">
+    <p class="texto-suave">Las unidades en buen estado vuelven al inventario. Las dañadas se reembolsan pero no vuelven al stock.
+      El reembolso se entrega en efectivo desde tu turno.</p>
+  </div>
+
+  <th:block th:replace="~{fragments/crud :: avisos}"></th:block>
+
+  <form th:action="@{/caja/ventas/{id}/devolucion(id=${venta.idVenta})}" method="post" novalidate>
+    <section class="bloque">
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr><th>Producto</th><th class="text-end">Vendidas</th><th class="text-end">Se pueden devolver</th>
+                <th class="text-end">En buen estado</th><th class="text-end">Dañadas</th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="d : ${venta.detalles}" th:classappend="${d.devolvible == 0} ? 'fila-inactiva'">
+              <td><span th:text="${d.producto.nombre}">Arroz blanco 500 g</span><br>
+                  <small class="texto-suave" th:text="|$${#numbers.formatDecimal(d.precioUnitario, 1, 'POINT', 0, 'COMMA')} c/u|">$3.200 c/u</small></td>
+              <td class="text-end" th:text="${d.cantidad}">3</td>
+              <td class="text-end" th:text="${d.devolvible}">3</td>
+              <td class="text-end">
+                <input type="number" class="form-control campo-cantidad" inputmode="numeric" min="0" step="1"
+                       th:max="${d.devolvible}" th:name="|bueno_${d.idDetalle}|" placeholder="0"
+                       th:disabled="${d.devolvible == 0}" th:aria-label="|Unidades en buen estado de ${d.producto.nombre}|">
+              </td>
+              <td class="text-end">
+                <input type="number" class="form-control campo-cantidad" inputmode="numeric" min="0" step="1"
+                       th:max="${d.devolvible}" th:name="|danado_${d.idDetalle}|" placeholder="0"
+                       th:disabled="${d.devolvible == 0}" th:aria-label="|Unidades dañadas de ${d.producto.nombre}|">
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="bloque formulario">
+      <label for="motivo" class="form-label">Motivo de la devolución</label>
+      <textarea id="motivo" name="motivo" class="form-control" rows="2" maxlength="300" required
+                placeholder="Ej.: el cliente se equivocó de producto"></textarea>
+    </section>
+
+    <div class="botonera">
+      <button type="submit" class="btn btn-boya">Registrar devolución</button>
+      <a th:href="@{/caja/ventas/{id}(id=${venta.idVenta})}" class="btn btn-outline-tinta">Cancelar</a>
+    </div>
+  </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Punto de venta', ~{::main})}">
+<body>
+<main>
+  <th:block th:replace="~{fragments/crud :: avisos}"></th:block>
+
+  <div class="pos">
+    <div>
+      <!-- Agregar producto: por código de barras o eligiendo de la lista -->
+      <section class="bloque">
+        <form th:action="@{/caja/venta/agregar}" method="post" class="pos-agregar" novalidate>
+          <div>
+            <label for="codigo" class="form-label">Código de barras o producto</label>
+            <input type="text" id="codigo" name="codigo" class="form-control form-control-lg" list="lista-productos"
+                   autocomplete="off" placeholder="Escanea o escribe" required autofocus>
+            <datalist id="lista-productos">
+              <option th:each="p : ${productos}" th:value="${p.codigo}"
+                      th:text="|${p.nombre}, $${#numbers.formatDecimal(p.precioVenta, 1, 'POINT', 0, 'COMMA')} (hay ${p.stockActual})|">Arroz</option>
+            </datalist>
+          </div>
+          <div>
+            <label for="cantidad" class="form-label">Cantidad</label>
+            <input type="number" id="cantidad" name="cantidad" class="form-control form-control-lg" inputmode="numeric"
+                   min="1" max="999" step="1" value="1">
+          </div>
+          <button type="submit" class="btn btn-boya btn-lg">Agregar</button>
+        </form>
+      </section>
+
+      <!-- Carrito -->
+      <section class="bloque">
+        <h2>Venta en curso</h2>
+        <p class="texto-suave mb-0" th:if="${carrito.vacio}">Agrega productos con su código de barras o búscalos por nombre.</p>
+        <div class="table-responsive" th:unless="${carrito.vacio}">
+          <table class="table align-middle">
+            <thead><tr><th>Producto</th><th class="text-end">Precio</th><th class="text-end">Cant.</th><th class="text-end">Subtotal</th><th></th></tr></thead>
+            <tbody>
+              <tr th:each="l : ${carrito.lineas}">
+                <td><span th:text="${l.nombre}">Arroz blanco 500 g</span><br><small class="texto-suave" th:text="${l.codigo}">7702511</small></td>
+                <td class="text-end"><span th:replace="~{fragments/formato :: pesos(${l.precio})}"></span></td>
+                <td class="text-end" th:text="${l.cantidad}">3</td>
+                <td class="text-end"><span th:replace="~{fragments/formato :: pesos(${l.subtotal})}"></span></td>
+                <td class="text-end">
+                  <form th:action="@{/caja/venta/quitar}" method="post" class="d-inline">
+                    <input type="hidden" name="idProducto" th:value="${l.idProducto}">
+                    <button type="submit" class="btn-texto btn-texto-rojo" th:aria-label="|Quitar ${l.nombre}|">Quitar</button>
+                  </form>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <form th:action="@{/caja/venta/vaciar}" method="post" th:unless="${carrito.vacio}" class="mt-2"
+              data-confirmar="¿Vaciar la venta en curso?">
+          <button type="submit" class="btn-texto">Vaciar venta</button>
+        </form>
+      </section>
+    </div>
+
+    <!-- Cobro -->
+    <aside class="bloque pos-cobro" aria-label="Cobro">
+      <span class="texto-suave" th:text="${carrito.unidades} == 1 ? 'Total de 1 unidad' : |Total de ${carrito.unidades} unidades|">Total</span>
+      <p class="pos-total" id="pos-total" th:attr="data-total=${carrito.total}">
+        <span th:replace="~{fragments/formato :: pesos(${carrito.total})}"></span>
+      </p>
+
+      <form th:action="@{/caja/venta/cobrar}" method="post" novalidate id="form-cobro">
+        <div class="mb-3">
+          <label for="efectivo" class="form-label">Efectivo recibido</label>
+          <div class="input-group">
+            <span class="input-group-text">$</span>
+            <input type="number" id="efectivo" name="efectivo" class="form-control" inputmode="numeric" min="0" step="50"
+                   th:value="${pagoEfectivo}" th:disabled="${carrito.vacio}">
+          </div>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label for="tarjeta" class="form-label">Tarjeta</label>
+            <input type="number" id="tarjeta" name="tarjeta" class="form-control" inputmode="numeric" min="0" step="50"
+                   th:value="${pagoTarjeta}" th:disabled="${carrito.vacio}">
+          </div>
+          <div class="col-6">
+            <label for="transferencia" class="form-label">Transferencia</label>
+            <input type="number" id="transferencia" name="transferencia" class="form-control" inputmode="numeric" min="0" step="50"
+                   th:value="${pagoTransferencia}" th:disabled="${carrito.vacio}">
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-baseline mb-3">
+          <span class="texto-suave" id="etiqueta-cambio">Cambio</span>
+          <strong class="precio fs-5" id="cambio">$0</strong>
+        </div>
+
+        <button type="submit" class="btn btn-boya btn-lg w-100" th:disabled="${carrito.vacio}">Cobrar</button>
+      </form>
+    </aside>
+  </div>
+
+  <script>
+    // Cambio en vivo según lo que paga el cliente (solo cálculo local; el servidor vuelve a validar todo).
+    (function () {
+      var form = document.getElementById('form-cobro');
+      var total = parseFloat(document.getElementById('pos-total').dataset.total) || 0;
+      var fmt = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 });
+      function valor(id) { return parseFloat(document.getElementById(id).value) || 0; }
+      function recalcular() {
+        var pagado = valor('efectivo') + valor('tarjeta') + valor('transferencia');
+        var dif = pagado - total;
+        var etiqueta = document.getElementById('etiqueta-cambio');
+        var cambio = document.getElementById('cambio');
+        etiqueta.textContent = dif < 0 ? 'Falta' : 'Cambio';
+        cambio.textContent = '$' + fmt.format(Math.abs(dif));
+        cambio.classList.toggle('stock-bajo', dif < 0);
+      }
+      form.addEventListener('input', recalcular);
+      recalcular();
+    })();
+  </script>
+</main>
+</body>
+</html>

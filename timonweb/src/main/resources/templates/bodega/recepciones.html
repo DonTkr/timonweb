@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Recepciones', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-vista">
+    <p class="texto-suave">Órdenes de compra que esperan mercancía. Al registrar lo que llegó, el stock sube y queda en el kardex.</p>
+  </div>
+
+  <th:block th:replace="~{fragments/crud :: avisos}"></th:block>
+
+  <section class="bloque">
+    <p class="texto-suave mb-0" th:if="${#lists.isEmpty(lista)}">No hay órdenes por recibir.</p>
+    <div class="table-responsive" th:unless="${#lists.isEmpty(lista)}">
+      <table class="table align-middle">
+        <thead><tr><th>Orden</th><th>Proveedor</th><th class="text-end">Recibido</th><th>Estado</th><th></th></tr></thead>
+        <tbody>
+          <tr th:each="c : ${lista}">
+            <td>
+              <span th:text="${c.codigo}">OC-00001</span><br>
+              <small class="texto-suave" th:text="${#temporals.format(c.fecha, 'd MMM yyyy')}">18 nov 2026</small>
+            </td>
+            <td th:text="${c.proveedor.nombre}">Surtimayor Los Robles S.A.S.</td>
+            <td class="text-end" th:text="|${c.unidadesRecibidas} de ${c.unidadesPedidas}|">0 de 48</td>
+            <td><span th:replace="~{fragments/formato :: estadoCompra(${c.estado})}"></span></td>
+            <td class="text-end"><a class="btn btn-sm btn-boya" th:href="@{/bodega/recepciones/{id}(id=${c.idCompra})}">Recibir</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

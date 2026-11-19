@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Kardex', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-vista">
+    <p class="texto-suave">Cada entrada y salida de mercancía, con el saldo que dejó. Nada cambia el stock sin quedar aquí.</p>
+    <a th:href="${producto != null} ? @{/bodega/ajustes/nuevo(producto=${producto.idProducto})} : @{/bodega/ajustes/nuevo}"
+       class="btn btn-boya">Nuevo ajuste</a>
+  </div>
+
+  <th:block th:replace="~{fragments/crud :: avisos}"></th:block>
+
+  <form class="filtros row g-3 align-items-end" th:action="@{/bodega/kardex}" method="get">
+    <div class="col-sm">
+      <label for="producto" class="form-label">Producto</label>
+      <select id="producto" name="producto" class="form-select">
+        <option value="">Últimos movimientos de todos los productos</option>
+        <option th:each="p : ${productos}" th:value="${p.idProducto}" th:text="${p.nombre}"
+                th:selected="${producto != null and p.idProducto == producto.idProducto}">Arroz blanco 500 g</option>
+      </select>
+    </div>
+    <div class="col-sm-auto"><button type="submit" class="btn btn-outline-tinta">Ver</button></div>
+  </form>
+
+  <div class="cifras" th:if="${producto != null}">
+    <div><span class="cifra-valor" th:classappend="${producto.stockBajo} ? 'stock-bajo'" th:text="${producto.stockActual}">40</span><span class="cifra-texto">en stock</span></div>
+    <div><span class="cifra-valor" th:text="${producto.stockMinimo}">10</span><span class="cifra-texto">stock mínimo</span></div>
+    <div><span class="cifra-valor" th:text="${#lists.size(lista)}">3</span><span class="cifra-texto">movimientos</span></div>
+  </div>
+
+  <section class="bloque">
+    <p class="texto-suave mb-0" th:if="${#lists.isEmpty(lista)}">Todavía no hay movimientos registrados.</p>
+    <div class="table-responsive" th:unless="${#lists.isEmpty(lista)}">
+      <table class="table align-middle">
+        <thead>
+          <tr><th>Fecha</th><th th:if="${producto == null}">Producto</th><th>Movimiento</th><th>Documento</th><th class="text-end">Cantidad</th><th class="text-end">Saldo</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="m : ${lista}">
+            <td><span th:text="${#temporals.format(m.fecha, 'd MMM, h:mm a')}">18 nov, 9:40 p. m.</span><br>
+                <small class="texto-suave" th:text="${m.usuario.nombreCompleto}">Bodeguero principal</small></td>
+            <td th:if="${producto == null}" th:text="${m.producto.nombre}">Arroz blanco 500 g</td>
+            <td><span th:text="${m.tipo.etiqueta}">Entrada por recepción</span>
+                <br th:if="${m.detalle}"><small class="texto-suave" th:if="${m.detalle}" th:text="${m.detalle}">Detalle</small></td>
+            <td th:text="${m.referencia}">OC-00001</td>
+            <td class="text-end"><span class="precio" th:classappend="${m.cantidad < 0} ? 'stock-bajo' : 'stock-ok'"
+                th:text="${m.cantidad > 0} ? |+${m.cantidad}| : |−${-m.cantidad}|">+40</span></td>
+            <td class="text-end" th:text="${m.saldoResultante}">44</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

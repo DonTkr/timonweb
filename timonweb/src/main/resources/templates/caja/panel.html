@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Turno de caja', ~{::main})}">
+<body>
+<main>
+  <th:block th:replace="~{fragments/crud :: avisos}"></th:block>
+
+  <!-- Sin turno: abrir caja -->
+  <section class="bloque formulario" th:if="${turno == null}">
+    <h2>Abre tu turno para empezar a vender</h2>
+    <p class="texto-suave">Cuenta el efectivo con el que arrancas la caja: es la base para dar cambio.</p>
+    <form th:action="@{/caja/turno/abrir}" method="post" novalidate class="row g-3 align-items-end">
+      <div class="col-sm-6">
+        <label for="base" class="form-label">Base inicial</label>
+        <div class="input-group">
+          <span class="input-group-text">$</span>
+          <input type="number" id="base" name="base" class="form-control" inputmode="numeric" min="0" step="50"
+                 placeholder="100000" required autofocus>
+        </div>
+      </div>
+      <div class="col-sm-auto"><button type="submit" class="btn btn-boya">Abrir turno</button></div>
+    </form>
+  </section>
+
+  <!-- Con turno: resumen y acciones -->
+  <th:block th:if="${turno != null}">
+    <div class="encabezado-vista">
+      <p class="texto-suave" th:text="|Turno abierto desde las ${#temporals.format(turno.fechaApertura, 'h:mm a')} del ${#temporals.format(turno.fechaApertura, 'd ''de'' MMMM')}.|">Turno abierto desde…</p>
+      <a th:href="@{/caja/venta}" class="btn btn-boya">Nueva venta</a>
+    </div>
+
+    <div class="cifras">
+      <div><span class="cifra-valor" th:text="${#lists.size(ventas)}">0</span><span class="cifra-texto">ventas</span></div>
+      <div><span class="cifra-valor"><span th:replace="~{fragments/formato :: pesos(${totalVendido})}"></span></span><span class="cifra-texto">vendido</span></div>
+      <div><span class="cifra-valor"><span th:replace="~{fragments/formato :: pesos(${efectivoEsperado})}"></span></span><span class="cifra-texto">efectivo en caja</span></div>
+    </div>
+
+    <section class="bloque">
+      <dl class="ficha">
+        <div><dt>Base inicial</dt><dd><span th:replace="~{fragments/formato :: pesos(${turno.baseInicial})}"></span></dd></div>
+        <div><dt>Devoluciones</dt><dd th:text="${#lists.size(devolucionesTurno)}">0</dd></div>
+        <div><dt>Reembolsado</dt><dd><span th:replace="~{fragments/formato :: pesos(${totalReembolsado})}"></span></dd></div>
+      </dl>
+      <p class="mt-3 mb-0"><a th:href="@{/caja/ventas}">Ver las ventas del turno</a></p>
+    </section>
+
+    <section class="bloque formulario">
+      <h2>Cerrar turno</h2>
+      <p class="texto-suave">Cuenta el efectivo de la caja. El sistema lo compara con lo esperado: base + efectivo de las ventas − reembolsos.</p>
+      <form th:action="@{/caja/turno/cerrar}" method="post" novalidate class="row g-3 align-items-end"
+            data-confirmar="¿Cerrar el turno? Después no podrás vender hasta abrir otro.">
+        <div class="col-sm-6">
+          <label for="contado" class="form-label">Efectivo contado</label>
+          <div class="input-group">
+            <span class="input-group-text">$</span>
+            <input type="number" id="contado" name="contado" class="form-control" inputmode="numeric" min="0" step="50" required>
+          </div>
+        </div>
+        <div class="col-sm-auto"><button type="submit" class="btn btn-outline-tinta">Cerrar turno</button></div>
+      </form>
+    </section>
+  </th:block>
+
+  <section class="bloque" th:unless="${#lists.isEmpty(anteriores)}">
+    <h2>Turnos anteriores</h2>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>Cierre</th><th class="text-end">Esperado</th><th class="text-end">Contado</th><th class="text-end">Diferencia</th></tr></thead>
+        <tbody>
+          <tr th:each="t : ${anteriores}">
+            <td th:text="${#temporals.format(t.fechaCierre, 'd MMM, h:mm a')}">18 nov, 8:00 p. m.</td>
+            <td class="text-end"><span th:replace="~{fragments/formato :: pesos(${t.efectivoEsperado})}"></span></td>
+            <td class="text-end"><span th:replace="~{fragments/formato :: pesos(${t.efectivoContado})}"></span></td>
+            <td class="text-end" th:classappend="${t.diferencia.signum() < 0} ? 'stock-bajo' : (${t.diferencia.signum() > 0} ? 'stock-ok' : 'texto-suave')">
+              <span th:if="${t.diferencia.signum() == 0}">Cuadra</span>
+              <span th:unless="${t.diferencia.signum() == 0}" th:text="|${t.diferencia.signum() > 0 ? '+' : '−'}$${#numbers.formatDecimal(t.diferencia.abs(), 1, 'POINT', 0, 'COMMA')}|">−$1.000</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

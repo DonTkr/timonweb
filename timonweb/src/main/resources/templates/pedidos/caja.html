@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Pedidos web', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-vista">
+    <p class="texto-suave">Pedidos de clientes para recoger en tienda. Mientras estén pendientes, puedes modificarlos o cancelarlos con motivo.</p>
+  </div>
+
+  <th:block th:replace="~{fragments/crud :: avisos}"></th:block>
+
+  <section class="bloque">
+    <h2>Pendientes</h2>
+    <p class="texto-suave mb-0" th:if="${#lists.isEmpty(pendientes)}">No hay pedidos pendientes.</p>
+    <div class="table-responsive" th:unless="${#lists.isEmpty(pendientes)}">
+      <table class="table align-middle">
+        <thead><tr><th>Pedido</th><th>Cliente</th><th>Recoger el</th><th class="text-end">Total estimado</th><th></th></tr></thead>
+        <tbody>
+          <tr th:each="p : ${pendientes}">
+            <td th:text="${p.codigo}">PW-00001</td>
+            <td th:text="${p.cliente.nombreCompleto}">Cliente de prueba</td>
+            <td th:text="${#temporals.format(p.fechaRecogida, 'EEE d MMM')}">jue 19 nov</td>
+            <td class="text-end"><span th:replace="~{fragments/formato :: pesos(${p.totalEstimado})}"></span></td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-tinta" th:href="@{/caja/pedidos/{id}(id=${p.idPedido})}">Ver</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="bloque" th:unless="${#lists.isEmpty(recientes)}">
+    <h2>Entregados y cancelados</h2>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>Pedido</th><th>Cliente</th><th>Recoger el</th><th>Estado</th><th></th></tr></thead>
+        <tbody>
+          <tr th:each="p : ${recientes}" class="fila-inactiva">
+            <td th:text="${p.codigo}">PW-00001</td>
+            <td th:text="${p.cliente.nombreCompleto}">Cliente de prueba</td>
+            <td th:text="${#temporals.format(p.fechaRecogida, 'EEE d MMM')}">jue 19 nov</td>
+            <td><span th:replace="~{fragments/formato :: estadoPedido(${p.estado})}"></span></td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-tinta" th:href="@{/caja/pedidos/{id}(id=${p.idPedido})}">Ver</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

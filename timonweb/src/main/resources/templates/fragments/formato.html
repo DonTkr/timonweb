@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<!-- Formatos comunes: pesos y estados de documentos -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- $3.200 (sin centavos) -->
+<span th:fragment="pesos(v)" class="precio"
+      th:text="|$${#numbers.formatDecimal(v, 1, 'POINT', 0, 'COMMA')}|">$3.200</span>
+
+<!-- Estado de un pedido web -->
+<span th:fragment="estadoPedido(e)" class="pildora"
+      th:classappend="${e.name() == 'PENDIENTE'} ? 'pildora-azul' : (${e.name() == 'ENTREGADO'} ? 'pildora-verde' : '')"
+      th:text="${e.etiqueta}">Pendiente</span>
+
+<!-- Estado de una orden de compra -->
+<span th:fragment="estadoCompra(e)" class="pildora"
+      th:classappend="${e.name() == 'CONFIRMADA'} ? 'pildora-naranja' : (${e.name() == 'PARCIAL'} ? 'pildora-azul' : 'pildora-verde')"
+      th:text="${e.etiqueta}">Por recibir</span>
+
+<!-- Lista de errores de validación (List<String>) -->
+<div th:fragment="errores(lista)" class="alert alert-danger" role="alert" th:if="${lista != null and !#lists.isEmpty(lista)}">
+  <th:block th:if="${#lists.size(lista) == 1}" th:text="${lista[0]}">Error</th:block>
+  <th:block th:if="${#lists.size(lista) > 1}">
+    Revisa lo siguiente:
+    <ul class="lista-errores"><li th:each="e : ${lista}" th:text="${e}">Error</li></ul>
+  </th:block>
+</div>
+
+</body>
+</html>

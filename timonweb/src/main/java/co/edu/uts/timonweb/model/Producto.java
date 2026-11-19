@@ -65,6 +65,22 @@ public class Producto {
         return stockActual <= stockMinimo;
     }
 
+    /**
+     * Suma (positivo) o resta (negativo) existencias. Nunca deja el saldo en negativo:
+     * si no alcanza, lanza ReglaNegocioException y la transacción se deshace.
+     * Solo se llama desde MovimientoInventario.registrar, para que todo cambio quede en el kardex.
+     */
+    int moverStock(int cantidad) {
+        int nuevo = stockActual + cantidad;
+        if (nuevo < 0) {
+            throw new ReglaNegocioException("No hay suficiente stock de " + nombre + ": hay "
+                    + stockActual + (stockActual == 1 ? " unidad" : " unidades")
+                    + " y se necesitan " + (-cantidad) + ".");
+        }
+        stockActual = nuevo;
+        return nuevo;
+    }
+
     public Long getIdProducto() { return idProducto; }
 
     public String getCodigo() { return codigo; }

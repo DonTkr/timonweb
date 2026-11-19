@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${ventaNueva} ? 'Venta registrada' : |Venta ${venta.numero}|, ~{::main})}">
+<body>
+<main>
+  <th:block th:replace="~{fragments/crud :: avisos}"></th:block>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <section class="bloque recibo">
+        <!-- Lo que el cajero necesita ver primero al cobrar: el cambio -->
+        <div class="recibo-cambio" th:if="${ventaNueva}">
+          <span>Cambio para el cliente</span>
+          <strong><span th:replace="~{fragments/formato :: pesos(${venta.cambio})}"></span></strong>
+        </div>
+
+        <dl class="ficha mb-3">
+          <div><dt>Tiquete</dt><dd th:text="${venta.numero}">V-000001</dd></div>
+          <div><dt>Fecha</dt><dd th:text="${#temporals.format(venta.fecha, 'd MMM yyyy, h:mm a')}">18 nov 2026</dd></div>
+          <div><dt>Cajero</dt><dd th:text="${venta.cajero.nombreCompleto}">Cajero de turno</dd></div>
+        </dl>
+
+        <table class="table align-middle">
+          <thead><tr><th>Producto</th><th class="text-end">Cant.</th><th class="text-end">Subtotal</th></tr></thead>
+          <tbody>
+            <tr th:each="d : ${venta.detalles}">
+              <td>
+                <span th:text="${d.producto.nombre}">Arroz blanco 500 g</span><br>
+                <small class="texto-suave" th:text="|$${#numbers.formatDecimal(d.precioUnitario, 1, 'POINT', 0, 'COMMA')} c/u, IVA ${d.porcentajeIva.intValue()} % incluido|">$3.200 c/u</small>
+                <br th:if="${d.cantidadDevuelta > 0}"><small class="stock-bajo" th:if="${d.cantidadDevuelta > 0}"
+                    th:text="${d.cantidadDevuelta == 1} ? '1 unidad devuelta' : |${d.cantidadDevuelta} unidades devueltas|">1 unidad devuelta</small>
+              </td>
+              <td class="text-end" th:text="${d.cantidad}">3</td>
+              <td class="text-end"><span th:replace="~{fragments/formato :: pesos(${d.subtotal})}"></span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="totales">
+          <div><span>Total</span><strong><span th:replace="~{fragments/formato :: pesos(${venta.total})}"></span></strong></div>
+        </div>
+
+        <dl class="ficha mt-3">
+          <div th:each="p : ${venta.pagos}"><dt th:text="${p.medio.etiqueta}">Efectivo</dt><dd><span th:replace="~{fragments/formato :: pesos(${p.monto})}"></span></dd></div>
+          <div><dt>Cambio</dt><dd><span th:replace="~{fragments/formato :: pesos(${venta.cambio})}"></span></dd></div>
+        </dl>
+      </section>
+
+      <div class="botonera">
+        <a th:if="${ventaNueva}" th:href="@{/caja/venta}" class="btn btn-boya">Nueva venta</a>
+        <a th:href="@{/caja/ventas/{id}/devolucion(id=${venta.idVenta})}" class="btn btn-outline-tinta">Registrar devolución</a>
+        <a th:unless="${ventaNueva}" th:href="@{/caja/ventas}" class="btn btn-outline-tinta">Volver</a>
+      </div>
+    </div>
+
+    <div class="col-lg-6" th:unless="${#lists.isEmpty(devoluciones)}">
+      <section class="bloque">
+        <h2>Devoluciones de esta venta</h2>
+        <div th:each="dv : ${devoluciones}" class="mb-3">
+          <p class="mb-1"><strong th:text="${dv.codigo}">DV-00001</strong><span class="texto-suave"
+             th:text="|, ${#temporals.format(dv.fecha, 'd MMM, h:mm a')}|">, 18 nov</span></p>
+          <p class="mb-1" th:text="${dv.motivo}">Motivo</p>
+          <ul class="mb-1">
+            <li th:each="dd : ${dv.detalles}">
+              <span th:text="|${dd.ventaDetalle.producto.nombre}: |">Arroz blanco 500 g: </span>
+              <span th:if="${dd.cantidadBuenEstado > 0}" th:text="|${dd.cantidadBuenEstado} en buen estado, volvieron al inventario|">2 en buen estado</span><span
+                    th:if="${dd.cantidadBuenEstado > 0 and dd.cantidadDanada > 0}">; </span><span
+                    th:if="${dd.cantidadDanada > 0}" th:text="${dd.cantidadDanada == 1} ? '1 dañada' : |${dd.cantidadDanada} dañadas|">1 dañada</span>
+            </li>
+          </ul>
+          <small class="texto-suave">Reembolso: <span th:replace="~{fragments/formato :: pesos(${dv.reembolso})}"></span></small>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>

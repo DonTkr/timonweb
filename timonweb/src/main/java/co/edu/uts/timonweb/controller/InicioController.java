@@ -57,11 +57,6 @@ public class InicioController {
         return "panel/admin";
     }
 
-    @GetMapping("/caja")
-    public String panelCaja() {
-        return "panel/caja";
-    }
-
     @GetMapping("/bodega")
     public String panelBodega(Model model) {
         model.addAttribute("stockBajo", productos.findConStockBajo());
@@ -73,11 +68,6 @@ public class InicioController {
         model.addAttribute("stockBajo", productos.findConStockBajo());
         model.addAttribute("proveedores", proveedores.findByActivoTrueOrderByNombre());
         return "panel/compras";
-    }
-
-    @GetMapping("/cliente")
-    public String panelCliente() {
-        return "panel/cliente";
     }
 
     @GetMapping("/catalogo")

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(|Pedido ${pedido.codigo}|, ~{::main})}">
+<body>
+<main>
+  <th:block th:replace="~{fragments/crud :: avisos}"></th:block>
+
+  <section class="bloque">
+    <dl class="ficha">
+      <div><dt>Estado</dt><dd><span th:replace="~{fragments/formato :: estadoPedido(${pedido.estado})}"></span></dd></div>
+      <div><dt>Recoger el</dt><dd th:text="${#temporals.format(pedido.fechaRecogida, 'EEEE d ''de'' MMMM')}">jueves 19 de noviembre</dd></div>
+      <div><dt>Cliente</dt><dd th:text="${pedido.cliente.nombreCompleto}">Cliente de prueba</dd></div>
+      <div><dt>Hecho el</dt><dd th:text="${#temporals.format(pedido.fechaCreacion, 'd MMM yyyy, h:mm a')}">18 nov 2026</dd></div>
+    </dl>
+  </section>
+
+  <section class="bloque" th:if="${pedido.estado.name() == 'CANCELADO'}">
+    <h2>Cancelación</h2>
+    <p class="mb-1" th:text="${pedido.motivoCancelacion}">Motivo</p>
+    <small class="texto-suave" th:text="|Por ${pedido.canceladoPor.nombreCompleto}, el ${#temporals.format(pedido.fechaCancelacion, 'd MMM yyyy, h:mm a')}|">Por …</small>
+  </section>
+
+  <section class="bloque">
+    <h2>Productos</h2>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>Producto</th><th class="text-end">Precio</th><th class="text-end">Cantidad</th><th class="text-end">Subtotal</th></tr></thead>
+        <tbody>
+          <tr th:each="d : ${pedido.detalles}">
+            <td><span th:text="${d.producto.nombre}">Leche entera 1 L</span><br><small class="texto-suave" th:text="${d.producto.codigo}">7702129</small></td>
+            <td class="text-end"><span th:replace="~{fragments/formato :: pesos(${d.precioUnitario})}"></span></td>
+            <td class="text-end" th:text="${d.cantidad}">3</td>
+            <td class="text-end"><span th:replace="~{fragments/formato :: pesos(${d.subtotal})}"></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="totales">
+      <div><span>Unidades</span><strong th:text="${pedido.totalUnidades}">5</strong></div>
+      <div><span>Total estimado</span><strong><span th:replace="~{fragments/formato :: pesos(${pedido.totalEstimado})}"></span></strong></div>
+    </div>
+  </section>
+
+  <th:block th:if="${pedido.modificable}">
+    <section class="bloque">
+      <h2>Cancelar el pedido</h2>
+      <form th:action="@{${base} + '/' + ${pedido.idPedido} + '/cancelar'}" method="post"
+            th:attr="data-confirmar=|¿Cancelar el pedido ${pedido.codigo}?|">
+        <label for="motivo" class="form-label">Motivo</label>
+        <textarea id="motivo" name="motivo" class="form-control" rows="2" maxlength="300" minlength="5" required
+                  placeholder="Ej.: ya no lo necesito, cambié de fecha"></textarea>
+        <div class="botonera mt-3">
+          <button type="submit" class="btn btn-outline-danger">Cancelar pedido</button>
+        </div>
+      </form>
+    </section>
+  </th:block>
+
+  <div class="botonera">
+    <a th:if="${pedido.modificable}" th:href="@{${base} + '/' + ${pedido.idPedido} + '/editar'}" class="btn btn-boya">Modificar pedido</a>
+    <a th:href="${#strings.startsWith(base, '/caja')} ? @{/caja/pedidos} : @{/cliente}" class="btn btn-outline-tinta">Volver</a>
+  </div>
+</main>
+</body>
+</html>

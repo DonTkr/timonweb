@@ -3,10 +3,39 @@
       th:replace="~{fragments/layout :: layout('Mis pedidos', ~{::main})}">
 <body>
 <main>
+  <div class="encabezado-vista">
+    <p class="texto-suave">Pide en línea y recoge en la tienda el día que elijas. Puedes cambiar o cancelar un pedido mientras esté pendiente.</p>
+    <a th:href="@{/cliente/pedidos/nuevo}" class="btn btn-boya">Nuevo pedido</a>
+  </div>
+
+  <th:block th:replace="~{fragments/crud :: avisos}"></th:block>
+
   <section class="bloque">
-    <h2>Pedidos para recoger en tienda</h2>
-    <p>Aún no tienes pedidos. Revisa el catálogo para ver precios y disponibilidad.</p>
-    <a class="btn btn-boya" th:href="@{/catalogo}">Ver catálogo</a>
+    <th:block th:if="${#lists.isEmpty(lista)}">
+      <h2>Aún no tienes pedidos</h2>
+      <p class="texto-suave">Arma tu primer pedido con los productos disponibles y elige cuándo recogerlo.</p>
+      <a th:href="@{/cliente/pedidos/nuevo}" class="btn btn-outline-tinta">Hacer un pedido</a>
+    </th:block>
+    <div class="table-responsive" th:unless="${#lists.isEmpty(lista)}">
+      <table class="table align-middle">
+        <thead>
+          <tr><th>Pedido</th><th>Recoger el</th><th class="text-end">Unidades</th><th class="text-end">Total estimado</th><th>Estado</th><th></th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="p : ${lista}">
+            <td>
+              <span th:text="${p.codigo}">PW-00001</span><br>
+              <small class="texto-suave" th:text="|Hecho el ${#temporals.format(p.fechaCreacion, 'd MMM, h:mm a')}|">Hecho el 18 nov</small>
+            </td>
+            <td th:text="${#temporals.format(p.fechaRecogida, 'EEEE d ''de'' MMMM')}">jueves 19 de noviembre</td>
+            <td class="text-end" th:text="${p.totalUnidades}">5</td>
+            <td class="text-end"><span th:replace="~{fragments/formato :: pesos(${p.totalEstimado})}"></span></td>
+            <td><span th:replace="~{fragments/formato :: estadoPedido(${p.estado})}"></span></td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-tinta" th:href="@{/cliente/pedidos/{id}(id=${p.idPedido})}">Ver</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 </main>
 </body>

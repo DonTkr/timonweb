@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Ventas y devoluciones', ~{::main})}">
+<body>
+<main>
+  <th:block th:replace="~{fragments/crud :: avisos}"></th:block>
+
+  <form class="filtros row g-3 align-items-end" th:action="@{/caja/ventas/buscar}" method="get" role="search">
+    <div class="col-sm">
+      <label for="numero" class="form-label">Buscar una venta para ver el detalle o registrar una devolución</label>
+      <input type="search" id="numero" name="numero" class="form-control" placeholder="Número del tiquete, p. ej. V-000012 o 12" required>
+    </div>
+    <div class="col-sm-auto"><button type="submit" class="btn btn-outline-tinta">Buscar</button></div>
+  </form>
+
+  <section class="bloque" th:if="${turno == null}">
+    <p class="texto-suave mb-0">No tienes un turno abierto. <a th:href="@{/caja}">Abre tu turno</a> para vender y registrar devoluciones.</p>
+  </section>
+
+  <section class="bloque" th:if="${turno != null}">
+    <h2>Ventas de este turno</h2>
+    <p class="texto-suave mb-0" th:if="${#lists.isEmpty(ventas)}">Todavía no hay ventas en este turno.</p>
+    <div class="table-responsive" th:unless="${#lists.isEmpty(ventas)}">
+      <table class="table align-middle">
+        <thead><tr><th>Venta</th><th>Hora</th><th class="text-end">Unidades</th><th class="text-end">Total</th><th></th></tr></thead>
+        <tbody>
+          <tr th:each="v : ${ventas}">
+            <td th:text="${v.numero}">V-000001</td>
+            <td th:text="${#temporals.format(v.fecha, 'h:mm a')}">9:41 a. m.</td>
+            <td class="text-end" th:text="${v.totalUnidades}">3</td>
+            <td class="text-end"><span th:replace="~{fragments/formato :: pesos(${v.total})}"></span></td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-tinta" th:href="@{/caja/ventas/{id}(id=${v.idVenta})}">Ver</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="bloque" th:if="${turno != null and !#lists.isEmpty(devolucionesTurno)}">
+    <h2>Devoluciones de este turno</h2>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>Devolución</th><th>Venta</th><th>Motivo</th><th class="text-end">Reembolso</th></tr></thead>
+        <tbody>
+          <tr th:each="d : ${devolucionesTurno}">
+            <td th:text="${d.codigo}">DV-00001</td>
+            <td><a th:href="@{/caja/ventas/{id}(id=${d.venta.idVenta})}" th:text="${d.venta.numero}">V-000001</a></td>
+            <td th:text="${d.motivo}">Producto en mal estado</td>
+            <td class="text-end"><span th:replace="~{fragments/formato :: pesos(${d.reembolso})}"></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

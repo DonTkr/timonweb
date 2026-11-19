@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Ajuste de inventario', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-vista">
+    <p class="texto-suave">Para corregir existencias por daño, vencimiento o diferencias en el conteo. Queda registrado en el kardex con tu usuario.</p>
+  </div>
+
+  <div class="alert alert-danger" th:if="${error}" role="alert" th:text="${error}">No se puede…</div>
+
+  <section class="bloque formulario">
+    <form th:action="@{/bodega/ajustes}" method="post" novalidate>
+      <div class="mb-3">
+        <label for="idProducto" class="form-label">Producto</label>
+        <select id="idProducto" name="idProducto" class="form-select" required autofocus>
+          <option value="">Elige un producto</option>
+          <option th:each="p : ${productos}" th:value="${p.idProducto}" th:selected="${p.idProducto == idProducto}"
+                  th:text="|${p.nombre} (hay ${p.stockActual})|">Arroz blanco 500 g (hay 40)</option>
+        </select>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-sm-7">
+          <span class="form-label d-block">Tipo de ajuste</span>
+          <div class="segmentado" role="group" aria-label="Tipo de ajuste">
+            <input type="radio" class="btn-check" name="sentido" id="sentido-salida" value="salida"
+                   th:checked="${sentido == null or sentido == 'salida' or sentido == ''}">
+            <label for="sentido-salida">Restar unidades</label>
+            <input type="radio" class="btn-check" name="sentido" id="sentido-entrada" value="entrada" th:checked="${sentido == 'entrada'}">
+            <label for="sentido-entrada">Sumar unidades</label>
+          </div>
+        </div>
+        <div class="col-sm-5">
+          <label for="cantidad" class="form-label">Cantidad</label>
+          <input type="number" id="cantidad" name="cantidad" class="form-control" inputmode="numeric"
+                 min="1" step="1" th:value="${cantidad}" required>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="motivo" class="form-label">Motivo</label>
+        <select id="motivo" name="motivo" class="form-select" required>
+          <option value="">Elige el motivo</option>
+          <option th:each="m : ${motivos}" th:value="${m}" th:text="${m.etiqueta}" th:selected="${m == motivo}">Producto vencido</option>
+        </select>
+      </div>
+
+      <div class="mb-3">
+        <label for="observacion" class="form-label">Observación <span class="texto-suave">(obligatoria si el motivo es «Otro»)</span></label>
+        <input type="text" id="observacion" name="observacion" class="form-control" maxlength="150" th:value="${observacion}"
+               placeholder="Ej.: lote vencido el 15 de noviembre">
+      </div>
+
+      <div class="botonera">
+        <button type="submit" class="btn btn-boya">Registrar ajuste</button>
+        <a th:href="@{/bodega/kardex}" class="btn btn-outline-tinta">Ver kardex</a>
+      </div>
+    </form>
+  </section>
+</main>
+</body>
+</html>

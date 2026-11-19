@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Nueva orden de compra', ~{::main})}">
+<body>
+<main>
+  <form th:action="@{/compras/ordenes/guardar}" method="post" novalidate id="form-orden">
+    <input type="hidden" name="idProveedor" th:value="${proveedor.idProveedor}">
+
+    <div th:replace="~{fragments/formato :: errores(${errores})}"></div>
+
+    <section class="bloque">
+      <dl class="ficha">
+        <div><dt>Proveedor</dt><dd th:text="${proveedor.nombre}">Surtimayor Los Robles S.A.S.</dd></div>
+        <div th:if="${proveedor.nit}"><dt>NIT</dt><dd th:text="${proveedor.nit}">901458732-4</dd></div>
+        <div th:if="${proveedor.telefono}"><dt>Teléfono</dt><dd th:text="${proveedor.telefono}">6076912045</dd></div>
+      </dl>
+      <p class="mt-3 mb-0"><a th:href="@{/compras/ordenes/nueva}">Cambiar de proveedor</a></p>
+    </section>
+
+    <section class="bloque">
+      <h2>Productos</h2>
+      <p class="texto-suave">Arriba van los productos que este proveedor surte. Los marcados en naranja están en o por debajo del stock mínimo.
+        Deja vacía la cantidad de lo que no vas a pedir.</p>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr><th>Producto</th><th class="text-end">Stock / mín.</th><th class="text-end">Cantidad</th><th class="text-end">Costo unitario</th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="p : ${productos}" th:classappend="${p.stockBajo} ? 'fila-sugerida'">
+              <td>
+                <label th:for="|cant_${p.idProducto}|" th:text="${p.nombre}">Arroz blanco 500 g</label><br>
+                <small class="texto-suave" th:text="${p.codigo}">7702511</small>
+              </td>
+              <td class="text-end">
+                <span th:classappend="${p.stockBajo} ? 'stock-bajo'" th:text="${p.stockActual}">4</span>
+                <small class="texto-suave" th:text="|/ ${p.stockMinimo}|">/ 12</small>
+              </td>
+              <td class="text-end">
+                <input type="number" class="form-control campo-cantidad" inputmode="numeric" min="0" max="100000" step="1"
+                       th:id="|cant_${p.idProducto}|" th:name="|cant_${p.idProducto}|"
+                       th:value="${cantidades.get(p.idProducto)}" placeholder="0">
+              </td>
+              <td class="text-end">
+                <input type="number" class="form-control campo-cantidad" inputmode="numeric" min="0" step="50"
+                       th:name="|costo_${p.idProducto}|" th:aria-label="|Costo unitario de ${p.nombre}|"
+                       th:value="${costos.get(p.idProducto) != null} ? ${costos.get(p.idProducto)} : (${p.costoReferencia != null} ? ${p.costoReferencia.intValue()} : '')"
+                       placeholder="$">
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="totales">
+        <div><span>Unidades</span><strong id="total-unidades">0</strong></div>
+        <div><span>Total de la orden</span><strong id="total-pesos">$0</strong></div>
+      </div>
+    </section>
+
+    <section class="bloque formulario">
+      <label for="observacion" class="form-label">Observación <span class="texto-suave">(opcional)</span></label>
+      <textarea id="observacion" name="observacion" class="form-control" rows="2" maxlength="300"
+                th:text="${observacion}" placeholder="Ej.: entregar antes del viernes"></textarea>
+    </section>
+
+    <div class="botonera">
+      <button type="submit" class="btn btn-boya">Confirmar orden</button>
+      <a th:href="@{/compras/ordenes}" class="btn btn-outline-tinta">Cancelar</a>
+    </div>
+  </form>
+
+  <script>
+    // Total de la orden en vivo (solo cálculo local, sin llamadas al servidor).
+    (function () {
+      var form = document.getElementById('form-orden');
+      var fmt = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 });
+      function recalcular() {
+        var unidades = 0, total = 0;
+        form.querySelectorAll('input[name^="cant_"]').forEach(function (i) {
+          var c = parseInt(i.value, 10);
+          var costo = parseFloat(form.querySelector('input[name="costo_' + i.name.substring(5) + '"]').value);
+          if (c > 0) { unidades += c; if (costo > 0) total += c * costo; }
+        });
+        document.getElementById('total-unidades').textContent = unidades;
+        document.getElementById('total-pesos').textContent = '$' + fmt.format(total);
+      }
+      form.addEventListener('input', recalcular);
+      recalcular();
+    })();
+  </script>
+</main>
+</body>
+</html>

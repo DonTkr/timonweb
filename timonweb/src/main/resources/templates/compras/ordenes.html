@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Órdenes de compra', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-vista">
+    <p class="texto-suave">Una orden confirmada no cambia el inventario: el stock sube cuando Bodega registra la recepción.</p>
+    <a th:href="@{/compras/ordenes/nueva}" class="btn btn-boya">Nueva orden</a>
+  </div>
+
+  <th:block th:replace="~{fragments/crud :: avisos}"></th:block>
+
+  <section class="bloque">
+    <th:block th:if="${#lists.isEmpty(lista)}">
+      <h2>Todavía no hay órdenes</h2>
+      <p class="texto-suave mb-0">Crea la primera eligiendo un proveedor y los productos que necesitas reponer.</p>
+    </th:block>
+    <div class="table-responsive" th:unless="${#lists.isEmpty(lista)}">
+      <table class="table align-middle">
+        <thead>
+          <tr><th>Orden</th><th>Proveedor</th><th class="text-end">Recibido</th><th class="text-end">Total</th><th>Estado</th><th></th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="c : ${lista}">
+            <td>
+              <span th:text="${c.codigo}">OC-00001</span><br>
+              <small class="texto-suave" th:text="${#temporals.format(c.fecha, 'd MMM yyyy')}">18 nov 2026</small>
+            </td>
+            <td th:text="${c.proveedor.nombre}">Surtimayor Los Robles S.A.S.</td>
+            <td class="text-end" th:text="|${c.unidadesRecibidas} de ${c.unidadesPedidas}|">40 de 48</td>
+            <td class="text-end"><span th:replace="~{fragments/formato :: pesos(${c.total})}"></span></td>
+            <td><span th:replace="~{fragments/formato :: estadoCompra(${c.estado})}"></span></td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-tinta" th:href="@{/compras/ordenes/{id}(id=${c.idCompra})}">Ver</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

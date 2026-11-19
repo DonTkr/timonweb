@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${pedido == null} ? 'Nuevo pedido' : |Modificar ${pedido.codigo}|, ~{::main})}">
+<body>
+<main>
+  <form th:action="@{${base} + '/guardar'}" method="post" novalidate id="form-pedido">
+    <input type="hidden" name="idPedido" th:if="${pedido != null}" th:value="${pedido.idPedido}">
+
+    <div th:replace="~{fragments/formato :: errores(${errores})}"></div>
+
+    <section class="bloque">
+      <h2>¿Cuándo lo recoges?</h2>
+      <div class="row g-3 align-items-end">
+        <div class="col-sm-5 col-lg-4">
+          <label for="fechaRecogida" class="form-label">Fecha de recogida</label>
+          <input type="date" id="fechaRecogida" name="fechaRecogida" class="form-control"
+                 th:value="${fechaRecogida}" th:min="${fechaMinima}" th:max="${fechaMaxima}" required>
+        </div>
+        <div class="col">
+          <p class="form-text mb-2">Desde mañana y hasta dentro de 30 días. El pedido no aparta los productos:
+            se confirma la disponibilidad al momento de pedir.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="bloque">
+      <h2>Productos</h2>
+      <p class="texto-suave mb-0" th:if="${#lists.isEmpty(productos)}">No hay productos disponibles en este momento.</p>
+      <div class="table-responsive" th:unless="${#lists.isEmpty(productos)}">
+        <table class="table align-middle">
+          <thead>
+            <tr><th>Producto</th><th>Categoría</th><th class="text-end">Precio</th><th class="text-end">Disponibles</th><th class="text-end">Cantidad</th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="p : ${productos}">
+              <td>
+                <label th:for="|cant_${p.idProducto}|" th:text="${p.nombre}">Arroz blanco 500 g</label><br>
+                <small class="texto-suave" th:text="${p.codigo}">7702511</small>
+              </td>
+              <td th:text="${p.categoria.nombre}">Granos y abarrotes</td>
+              <td class="text-end"><span th:replace="~{fragments/formato :: pesos(${p.precioVenta})}"></span></td>
+              <td class="text-end">
+                <span th:if="${p.stockActual > 0}" th:text="${p.stockActual}">40</span>
+                <span th:unless="${p.stockActual > 0}" class="texto-suave">Agotado</span>
+              </td>
+              <td class="text-end">
+                <input type="number" class="form-control campo-cantidad" inputmode="numeric" min="0" step="1"
+                       th:id="|cant_${p.idProducto}|" th:name="|cant_${p.idProducto}|"
+                       th:value="${cantidades.get(p.idProducto)}"
+                       th:max="${p.stockActual < maximo} ? ${p.stockActual} : ${maximo}"
+                       th:attr="data-precio=${p.precioVenta}"
+                       th:disabled="${p.stockActual <= 0 and cantidades.get(p.idProducto) == null}" placeholder="0">
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="totales">
+        <div><span>Unidades</span><strong id="total-unidades">0</strong></div>
+        <div><span>Total estimado</span><strong id="total-pesos">$0</strong></div>
+      </div>
+    </section>
+
+    <div class="botonera">
+      <button type="submit" class="btn btn-boya" th:text="${pedido == null} ? 'Hacer pedido' : 'Guardar cambios'">Hacer pedido</button>
+      <a th:href="${pedido == null} ? @{/cliente} : @{${base} + '/' + ${pedido.idPedido}}" class="btn btn-outline-tinta">Cancelar</a>
+    </div>
+  </form>
+
+  <script>
+    // Total estimado en vivo mientras se escriben cantidades (solo cálculo local, sin llamadas al servidor).
+    (function () {
+      var form = document.getElementById('form-pedido');
+      var fmt = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 });
+      function recalcular() {
+        var unidades = 0, total = 0;
+        form.querySelectorAll('input[data-precio]').forEach(function (i) {
+          var c = parseInt(i.value, 10);
+          if (c > 0) { unidades += c; total += c * parseFloat(i.dataset.precio); }
+        });
+        document.getElementById('total-unidades').textContent = unidades;
+        document.getElementById('total-pesos').textContent = '$' + fmt.format(total);
+      }
+      form.addEventListener('input', recalcular);
+      recalcular();
+    })();
+  </script>
+</main>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/cabecera :: cabecera('Inicio')}"></head>
+<body>
+<div class="portada">
+
+  <header class="portada-barra">
+    <a class="barra-marca" th:href="@{/}">
+      <span th:replace="~{fragments/marca :: icono}"></span>
+      <span>
+        <span class="marca-nombre">TimónWeb</span>
+        <span class="marca-sub">Minimercado El Ancla</span>
+      </span>
+    </a>
+    <nav class="portada-acciones" aria-label="Acceso">
+      <a class="portada-enlace" th:href="@{/registro}">Crear cuenta</a>
+      <a class="btn btn-boya" th:href="@{/login}">Iniciar sesión</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Primera pantalla: qué es y la estantería real de hoy -->
+    <section class="portada-heroe">
+      <div class="portada-intro">
+        <h1 class="portada-titulo">El Ancla, al&nbsp;día.</h1>
+        <p class="portada-texto">
+          TimónWeb guarda cada compra, venta y pedido del minimercado.
+          Así se sabe qué hay en la estantería, qué se vendió y qué falta pedir.
+        </p>
+        <div class="portada-botones">
+          <a class="btn btn-boya btn-lg" th:href="@{/login}">Iniciar sesión</a>
+          <a class="btn btn-outline-tinta btn-lg" th:href="@{/registro}">Crear cuenta de cliente</a>
+        </div>
+      </div>
+
+      <!-- Fragmento real de la app: productos activos leídos de la base al abrir la página -->
+      <figure class="estante" data-ui>
+        <figcaption class="estante-cabeza">
+          <span>En la estantería hoy</span>
+          <small th:text="|Hoy, ${#temporals.format(#temporals.createNow(), 'h:mm a')}|">Hoy, 9:00 a. m.</small>
+        </figcaption>
+        <ul class="estante-lista" th:unless="${#lists.isEmpty(muestra)}">
+          <li th:each="p : ${muestra}">
+            <span class="estante-producto">
+              <strong th:text="${p.nombre}">Arroz blanco 500 g</strong>
+              <small th:text="${p.categoria != null ? p.categoria.nombre : ''}">Granos y abarrotes</small>
+            </span>
+            <span class="estante-valor">
+              <span th:replace="~{fragments/formato :: pesos(${p.precioVenta})}">$3.200</span>
+              <span th:if="${p.stockActual > 0}" class="estado estado-activo">Disponible</span>
+              <span th:unless="${p.stockActual > 0}" class="estado estado-agotado">Agotado</span>
+            </span>
+          </li>
+        </ul>
+        <p class="estante-vacio" th:if="${#lists.isEmpty(muestra)}">
+          Aquí aparecen los productos en cuanto el bodeguero los registre.
+        </p>
+        <p class="estante-pie">Precios con IVA incluido. Para pedir, inicia sesión.</p>
+      </figure>
+    </section>
+
+    <!-- Un perfil, una pantalla: el selector funciona solo con CSS -->
+    <section class="portada-roles" aria-labelledby="titulo-roles">
+      <div class="portada-ancho">
+        <h2 id="titulo-roles" class="portada-subtitulo">Una pantalla para cada quien</h2>
+        <p class="portada-texto">Cada persona entra con su correo y ve solo lo que le toca hacer.</p>
+
+        <div class="roles">
+          <div class="segmentado roles-selector" role="radiogroup" aria-label="Elige un perfil">
+            <input type="radio" name="rol" id="rol-cliente" checked><label for="rol-cliente">Cliente</label>
+            <input type="radio" name="rol" id="rol-caja"><label for="rol-caja">Caja</label>
+            <input type="radio" name="rol" id="rol-bodega"><label for="rol-bodega">Bodega</label>
+            <input type="radio" name="rol" id="rol-compras"><label for="rol-compras">Compras</label>
+            <input type="radio" name="rol" id="rol-admin"><label for="rol-admin">Admin</label>
+          </div>
+
+          <article class="rol rol-cliente">
+            <p class="rol-frase">Arma tu pedido desde la casa y pásalo a recoger.</p>
+            <ul class="rol-tareas">
+              <li>Mira el catálogo con precios y lo que está agotado.</li>
+              <li>Haz tu pedido y cámbialo mientras no lo hayan alistado.</li>
+              <li>Sigue el estado del pedido hasta que lo entreguen.</li>
+            </ul>
+            <a class="btn btn-boya" th:href="@{/registro}">Crear cuenta de cliente</a>
+          </article>
+
+          <article class="rol rol-caja">
+            <p class="rol-frase">Abre el turno, cobra y cierra la caja sin cuaderno.</p>
+            <ul class="rol-tareas">
+              <li>Registra cada venta y entrega el recibo con el cambio.</li>
+              <li>Atiende devoluciones y las existencias se corrigen solas.</li>
+              <li>Cierra el turno y compara el efectivo con lo vendido.</li>
+            </ul>
+          </article>
+
+          <article class="rol rol-bodega">
+            <p class="rol-frase">Recibe la mercancía y deja las existencias en orden.</p>
+            <ul class="rol-tareas">
+              <li>Da entrada a lo que llega de cada proveedor.</li>
+              <li>Ajusta existencias y haz el conteo físico de la estantería.</li>
+              <li>Consulta el kardex con cada entrada y salida.</li>
+            </ul>
+          </article>
+
+          <article class="rol rol-compras">
+            <p class="rol-frase">Pide a tiempo lo que se está acabando.</p>
+            <ul class="rol-tareas">
+              <li>Ve los productos que bajaron del mínimo.</li>
+              <li>Envía órdenes de compra a los proveedores.</li>
+              <li>Mantén al día la lista de proveedores.</li>
+            </ul>
+          </article>
+
+          <article class="rol rol-admin">
+            <p class="rol-frase">Mira el minimercado completo en un solo tablero.</p>
+            <ul class="rol-tareas">
+              <li>Crea usuarios y asigna su perfil.</li>
+              <li>Revisa ventas e indicadores de la semana.</li>
+              <li>Descarga reportes en Excel, PDF o Word.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="portada-cierre">
+    <div class="portada-ancho">
+      <p class="cierre-nombre">TimónWeb</p>
+      <div class="cierre-fila">
+        <p>Minimercado El Ancla, barrio Los Andes. Los datos de ejemplo son inventados.</p>
+        <nav class="cierre-enlaces" aria-label="Pie de página">
+          <a th:href="@{/login}">Iniciar sesión</a>
+          <a th:href="@{/registro}">Crear cuenta</a>
+          <a th:href="@{/recuperar}">Recuperar contraseña</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>

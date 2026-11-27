@@ -20,6 +20,9 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import org.springframework.test.util.ReflectionTestUtils;
+
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -28,6 +31,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
@@ -149,5 +153,23 @@ class RegistroCategoriaControllerTest {
     void categoriaInexistente() throws Exception {
         mvc.perform(post("/bodega/categorias/99/inactivar").with(csrf()))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(roles = "BODEGUERO")
+    @DisplayName("SDD-09: el botón Inactivar/Activar de la lista apunta a la ruta del registro")
+    void botonesDeEstadoDeLaLista() throws Exception {
+        Categoria activa = new Categoria("Lácteos");
+        ReflectionTestUtils.setField(activa, "idCategoria", 3L);
+        Categoria inactiva = new Categoria("Panadería");
+        ReflectionTestUtils.setField(inactiva, "idCategoria", 4L);
+        inactiva.setActivo(false);
+        when(categorias.findAllByOrderByActivoDescNombreAsc()).thenReturn(List.of(activa, inactiva));
+
+        String html = mvc.perform(get("/bodega/categorias")).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(html).contains("action=\"/bodega/categorias/3/inactivar\"",
+                                  "action=\"/bodega/categorias/4/activar\"");
     }
 }

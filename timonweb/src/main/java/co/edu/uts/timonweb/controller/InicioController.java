@@ -7,6 +7,7 @@ import co.edu.uts.timonweb.repository.ProductoRepository;
 import co.edu.uts.timonweb.repository.ProveedorRepository;
 import co.edu.uts.timonweb.repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -48,9 +49,20 @@ public class InicioController {
         return "login";
     }
 
-    /** Después del login, cada rol aterriza en su propio panel. */
+    /** Productos que muestra la portada pública como vista previa de la estantería. */
+    static final int PRODUCTOS_PORTADA = 5;
+
+    /**
+     * Sin sesión: portada pública con una muestra real de la estantería.
+     * Con sesión: cada rol aterriza en su propio panel.
+     */
     @GetMapping("/")
-    public String inicio(Authentication auth) {
+    public String inicio(Authentication auth, Model model) {
+        if (auth == null || auth instanceof AnonymousAuthenticationToken) {
+            model.addAttribute("muestra",
+                    productos.findByActivoTrueOrderByNombre().stream().limit(PRODUCTOS_PORTADA).toList());
+            return "inicio";
+        }
         if (tieneRol(auth, Rol.ADMIN)) return "redirect:/admin";
         if (tieneRol(auth, Rol.CAJERO)) return "redirect:/caja";
         if (tieneRol(auth, Rol.BODEGUERO)) return "redirect:/bodega";

@@ -101,7 +101,7 @@ class SeguridadRutasTest {
     @Test
     @DisplayName("Sin iniciar sesión, cualquier zona privada manda al login")
     void sinSesionVaAlLogin() throws Exception {
-        for (String ruta : new String[]{"/", "/admin", "/caja", "/bodega", "/compras", "/cliente", "/catalogo"}) {
+        for (String ruta : new String[]{"/admin", "/caja", "/bodega", "/compras", "/cliente", "/catalogo"}) {
             mvc.perform(get(ruta)).andExpect(status().is3xxRedirection())
                     .andExpect(redirectedUrl("/login"));
         }
@@ -111,6 +111,15 @@ class SeguridadRutasTest {
     @DisplayName("Las páginas públicas no piden sesión")
     void paginasPublicas() throws Exception {
         mvc.perform(get("/login")).andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("Sin sesión, la raíz muestra la portada pública con enlaces al login y al registro")
+    void portadaPublica() throws Exception {
+        String html = mvc.perform(get("/")).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(html).contains("En la estantería hoy", "href=\"/login\"", "href=\"/registro\"");
     }
 
     @Test

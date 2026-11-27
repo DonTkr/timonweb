@@ -7,7 +7,11 @@ secretos.properties
 
 # Generados
 graphify-out/
+.taste-skill/
 target/
+
+# Ayudas para la demostración (recorrido con Playwright): no son parte de la app
+herramientas/
 
 # Documento de referencia de otro equipo: no forma parte del proyecto
 Plan_de_Trabajo_AquaGest_.docx

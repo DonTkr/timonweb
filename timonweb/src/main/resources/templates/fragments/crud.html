@@ -27,7 +27,7 @@
 
 <!-- Botón que cambia el estado. base: ruta del registro, p. ej. /bodega/productos/3 -->
 <form th:fragment="cambioEstado(base, activo, nombre)" method="post" class="d-inline"
-      th:action="@{${base} + (${activo} ? '/inactivar' : '/activar')}"
+      th:action="${activo} ? @{__${base}__/inactivar} : @{__${base}__/activar}"
       th:attr="data-confirmar=${activo} ? ('¿Inactivar ' + ${nombre} + '?') : null">
   <button type="submit" class="btn btn-sm" th:classappend="${activo} ? 'btn-outline-danger' : 'btn-outline-success'"
           th:text="${activo} ? 'Inactivar' : 'Activar'">Inactivar</button>

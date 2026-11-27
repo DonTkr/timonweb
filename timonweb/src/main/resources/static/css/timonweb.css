@@ -401,6 +401,90 @@ a:hover { text-decoration: underline; }
 .atajos-lista { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin-top: .75rem; }
 .atajos-lista form { margin: 0; }
 
+/* ---------- Portada pública (/ sin sesión) ---------- */
+.portada { min-height: 100vh; display: flex; flex-direction: column; }
+.portada main { flex: 1; }
+.portada-ancho, .portada-barra, .portada-heroe { width: 100%; max-width: 72rem; margin: 0 auto; padding-left: clamp(1rem, 4vw, 3rem); padding-right: clamp(1rem, 4vw, 3rem); }
+
+.portada-barra { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 1.25rem; padding-bottom: 1.25rem; }
+.portada-barra .barra-marca { padding: 0; }
+.portada-acciones { display: flex; align-items: center; gap: 1.25rem; }
+.portada-enlace { color: var(--texto); font-size: .9375rem; font-weight: 500; }
+
+.portada-heroe {
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4.5rem); align-items: center;
+  padding-top: clamp(2.5rem, 7vw, 6rem); padding-bottom: clamp(4rem, 9vw, 8rem);
+}
+.portada-titulo { font-size: clamp(2.75rem, 6.4vw, 5.25rem); font-weight: 700; letter-spacing: -0.045em; line-height: 1; margin: 0 0 1.5rem; }
+.portada-texto { font-size: clamp(1.0625rem, 1.5vw, 1.3125rem); line-height: 1.5; max-width: 34rem; margin: 0 0 2rem; color: var(--texto); }
+.portada-botones { display: flex; flex-wrap: wrap; gap: .75rem; }
+
+/* Muestra real de la estantería, con el aspecto de una lista de la app */
+.estante { margin: 0; background: var(--superficie); border-radius: 22px; box-shadow: var(--sombra); padding: 1.5rem 1.5rem 1.25rem; }
+.estante-cabeza { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.015em; margin-bottom: .5rem; }
+.estante-cabeza small { color: var(--texto-2); font-size: .875rem; font-weight: 400; }
+.estante-lista { list-style: none; margin: 0; padding: 0; }
+.estante-lista li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .8rem 0; border-bottom: 1px solid var(--separador-fino); }
+.estante-lista li:last-child { border-bottom: 0; }
+.estante-producto strong { display: block; font-weight: 500; }
+.estante-producto small { display: block; color: var(--texto-2); font-size: .8125rem; }
+.estante-valor { display: flex; flex-direction: column; align-items: flex-end; gap: .15rem; }
+.estante-valor .estado { font-size: .8125rem; }
+.estado-agotado { color: var(--rojo); }
+.estante-vacio { color: var(--texto-2); padding: 1.5rem 0; margin: 0; }
+.estante-pie { color: var(--texto-2); font-size: .8125rem; margin: .75rem 0 0; padding-top: .75rem; }
+
+/* Perfiles: campo blanco a todo el ancho, selector segmentado y una tarjeta por rol */
+.portada-roles { background: var(--superficie); padding: clamp(4rem, 9vw, 7.5rem) 0; }
+.portada-subtitulo { font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; letter-spacing: -0.035em; line-height: 1.05; margin: 0 0 .75rem; }
+.roles-selector { max-width: 34rem; margin-bottom: 2rem; }
+.rol { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem 3rem; align-items: start; background: var(--fondo); border-radius: 22px; padding: clamp(1.5rem, 3.5vw, 2.5rem); margin-bottom: 1rem; }
+.rol-frase { grid-column: 1; grid-row: 1 / span 2; font-size: clamp(1.5rem, 2.6vw, 2.125rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; margin: 0; }
+.rol-tareas { grid-column: 2; list-style: none; margin: 0; padding: 0; font-size: 1.0625rem; }
+.rol-tareas li { position: relative; padding: 0 0 .85rem 1.5rem; }
+.rol-tareas li::before { content: ""; position: absolute; left: 0; top: .6em; width: .5rem; height: .5rem; border-radius: 50%; background: var(--azul); }
+.rol .btn { grid-column: 2; justify-self: start; }
+/* Con :has se ve solo el perfil elegido; sin él, se ven todos uno debajo del otro */
+@supports selector(:has(*)) {
+  .rol { display: none; }
+  .roles:has(#rol-cliente:checked) .rol-cliente,
+  .roles:has(#rol-caja:checked) .rol-caja,
+  .roles:has(#rol-bodega:checked) .rol-bodega,
+  .roles:has(#rol-compras:checked) .rol-compras,
+  .roles:has(#rol-admin:checked) .rol-admin { display: grid; animation: rol-entra 240ms var(--curva); }
+}
+@keyframes rol-entra { from { opacity: 0; transform: translateY(6px); } }
+
+/* Cierre: el nombre vuelve a todo el ancho */
+.portada-cierre { padding: clamp(3rem, 7vw, 5.5rem) 0 2rem; }
+.cierre-nombre { font-size: clamp(3.5rem, 13vw, 11rem); font-weight: 700; letter-spacing: -0.055em; line-height: .9; margin: 0 0 1.5rem; }
+.cierre-fila { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem 2rem; color: var(--texto-2); font-size: .9375rem; }
+.cierre-fila p { margin: 0; }
+.cierre-enlaces { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
+.cierre-enlaces a { color: var(--texto); font-weight: 500; }
+
+/* Entrada suave de la primera pantalla */
+.portada-intro > *, .estante { animation: portada-entra 520ms var(--curva) both; }
+.portada-intro > :nth-child(2) { animation-delay: 70ms; }
+.portada-intro > :nth-child(3) { animation-delay: 140ms; }
+.estante { animation-delay: 200ms; }
+@keyframes portada-entra { from { opacity: 0; transform: translateY(18px); } }
+
+@media (max-width: 860px) {
+  .portada-heroe { grid-template-columns: minmax(0, 1fr); }
+  .rol { grid-template-columns: minmax(0, 1fr); }
+  .rol-frase, .rol-tareas, .rol .btn { grid-column: 1; grid-row: auto; }
+}
+@media (max-width: 576px) {
+  .portada-enlace { display: none; }
+  .portada-botones .btn { flex: 1 1 100%; }
+  .roles-selector label { padding-left: .25rem; padding-right: .25rem; font-size: .8125rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portada-intro > *, .estante, .rol { animation: none !important; }
+}
+
 /* ---------- Páginas de error ---------- */
 .pagina-error { min-height: 100vh; display: grid; place-content: center; text-align: center; padding: 2rem 1rem; max-width: 34rem; margin: 0 auto; }
 .pagina-error .titulo-vista { margin-bottom: .75rem; }

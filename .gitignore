@@ -1,25 +1,47 @@
-# Secretos (también excluidos en timonweb/.gitignore)
+# Secretos (claves de la base de datos y del correo)
 secretos.properties
 
-# Configuración local de herramientas
+# Maven
+target/
+.mvn/wrapper/maven-wrapper.jar
+HELP.md
+
+# Eclipse / STS
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+# IntelliJ IDEA
+.idea
+*.iws
+*.iml
+*.ipr
+
+# VS Code
+.vscode/
+
+# Configuración local
 .claude/
 .mcp.json
-
-# Generados
 graphify-out/
 .taste-skill/
-target/
 
-# Ayudas para la demostración (recorrido con Playwright): no son parte de la app
+# Ayudas locales para la demostración (no son parte de la aplicación)
 herramientas/
 
-# Documento de referencia de otro equipo: no forma parte del proyecto
-Plan_de_Trabajo_AquaGest_.docx
+# Documentos de trabajo (no forman parte del código)
+*.docx
+*.pdf
+*.bundle
+
+# Respaldos locales
+*(respaldo*
 
 # Temporales de Office y del sistema
 ~$*
 Thumbs.db
 desktop.ini
-
-# Respaldos locales de documentos (git ya guarda las versiones anteriores)
-*(respaldo*

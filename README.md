@@ -2,6 +2,8 @@
 
 Sistema web de inventario y punto de venta que lleva en un solo lugar el inventario, las compras a proveedores, la caja y los pedidos de los clientes. Cada compra, venta, devolución o ajuste queda registrada en el kardex, así que en todo momento se sabe qué hay en la estantería, qué se vendió y qué falta pedir. Sirve para cualquier tienda; los datos de ejemplo son de un negocio inventado, **Minimercado El Ancla**.
 
+**Pruébalo en línea:** [timonweb.onrender.com](https://timonweb.onrender.com). Está en el plan gratuito de Render, así que si nadie lo ha abierto en un rato puede tardar cerca de un minuto en despertar.
+
 Hecho con **Java 21, Spring Boot 4 (MVC), Thymeleaf, Bootstrap 5, Spring Data JPA y PostgreSQL**.
 
 En este proyecto se trabajan **controladores MVC que usan los repositorios JPA directamente, consultas JPQL con parámetros nombrados, seguridad por roles con Spring Security y exportación a Excel, PDF y Word.**
@@ -142,6 +144,10 @@ La base de datos es PostgreSQL en la nube (Supabase), así que no hay que instal
 5. Abre http://localhost:8100. Las tablas se crean solas y, si la base está vacía, se cargan los datos iniciales.
 
 El plan gratuito de Supabase pausa el proyecto si pasa 7 días sin uso. Se reactiva desde el dashboard.
+
+### Despliegue en Render
+
+La versión en línea ([timonweb.onrender.com](https://timonweb.onrender.com)) se construye con el `Dockerfile` del repositorio. El archivo `render.yaml` define el servicio: en Render se crea con **New › Blueprint** y se llenan las mismas variables de `secretos.properties`, más `APP_URL_BASE` con la dirección pública.
 
 ### Usuarios de prueba
 

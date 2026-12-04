@@ -1,0 +1,23 @@
+services:
+  - type: web
+    runtime: docker
+    name: timonweb
+    region: ohio          # la misma zona de la base de datos (us-east-2)
+    plan: free
+    healthCheckPath: /login
+    envVars:
+      # Render pide estos valores al crear el servicio; no se guardan en el repositorio.
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: MAIL_USER
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: APP_URL_BASE
+        sync: false
+      - key: APP_ATAJOS_ACCESO
+        value: "false"

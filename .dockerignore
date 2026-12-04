@@ -1,0 +1,11 @@
+target/
+secretos.properties
+*.docx
+*.pdf
+*.bundle
+capturas/
+herramientas/
+graphify-out/
+.git/
+.claude/
+.mcp.json

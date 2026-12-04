@@ -17,10 +17,5 @@ public interface PedidoClienteRepository extends JpaRepository<PedidoCliente, Lo
 
     long countByEstado(EstadoPedido estado);
 
-    /** Bloquea el pedido mientras se cobra su entrega, para no entregarlo dos veces. */
-    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
-    @org.springframework.data.jpa.repository.Query("select p from PedidoCliente p where p.idPedido = :id")
-    java.util.Optional<PedidoCliente> findParaActualizar(@org.springframework.data.repository.query.Param("id") Long id);
-
     long countByEstadoAndFechaRecogida(EstadoPedido estado, java.time.LocalDate fecha);
 }

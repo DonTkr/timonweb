@@ -47,7 +47,7 @@ import java.util.Optional;
 /**
  * Caja (Cajero y Administrador).
  * SDD-17: turno de caja; sin turno abierto no se vende ni se devuelve.
- * SDD-18: venta con varias líneas y medios de pago, en una sola transacción con bloqueo de stock.
+ * SDD-18: venta con varias líneas y medios de pago, en una sola transacción.
  * SDD-19: si falta stock o el pago no cubre el total, no se guarda nada.
  * SDD-20: devolución contra la venta original; solo vuelve al stock lo que está en buen estado.
  * El carrito vive en la sesión HTTP: cada acción es un formulario normal, sin AJAX.
@@ -253,8 +253,7 @@ public class CajaController {
                 Venta venta = new Venta(turno, cajero);
                 Map<Producto, Integer> salidas = new LinkedHashMap<>();
                 for (CarritoVenta.Linea l : c.getLineas()) {
-                    // Bloquea la fila del producto: otra caja no puede venderlo hasta que esta termine.
-                    Producto p = productos.findParaActualizar(l.getIdProducto())
+                    Producto p = productos.findById(l.getIdProducto())
                             .filter(x -> x.isActivo() && x.getPrecioVenta().signum() > 0)
                             .orElseThrow(() -> new ReglaNegocioException(l.getNombre() + " ya no está disponible para la venta."));
                     if (l.getCantidad() > p.getStockActual()) {
@@ -274,7 +273,7 @@ public class CajaController {
                 // Si la venta es la entrega de un pedido web, el pedido queda ENTREGADO en la misma transacción,
                 // solo si sigue pendiente y lo cobrado coincide exactamente con lo pedido.
                 if (idPedido != null) {
-                    PedidoCliente p = pedidos.findParaActualizar(idPedido)
+                    PedidoCliente p = pedidos.findById(idPedido)
                             .orElseThrow(() -> new ReglaNegocioException("El pedido que se estaba entregando ya no existe."));
                     if (!p.isModificable()) {
                         throw new ReglaNegocioException("El pedido " + p.getCodigo() + " ya está "
@@ -341,10 +340,10 @@ public class CajaController {
         Usuario admin = Filtros.usuarioActual(usuarios, auth);
         try {
             Venta v = tx.execute(estado -> {
-                Venta venta = ventas.findParaActualizar(id).orElseThrow(() -> Filtros.noEncontrado("La venta"));
+                Venta venta = ventas.findById(id).orElseThrow(() -> Filtros.noEncontrado("La venta"));
                 venta.anular(m, admin); // rechaza si ya está anulada o si tiene devoluciones
                 for (VentaDetalle d : venta.getDetalles()) {
-                    Producto p = productos.findParaActualizar(d.getProducto().getIdProducto()).orElseThrow();
+                    Producto p = productos.findById(d.getProducto().getIdProducto()).orElseThrow();
                     movimientos.save(MovimientoInventario.registrar(p, TipoMovimiento.REVERSION_VENTA, d.getCantidad(),
                             admin, venta.getNumero(), "Anulación: " + m));
                 }
@@ -440,7 +439,7 @@ public class CajaController {
             Devolucion d = tx.execute(estado -> {
                 TurnoCaja turno = turnoAbierto(cajero)
                         .orElseThrow(() -> new ReglaNegocioException("Tu turno de caja no está abierto."));
-                Venta venta = ventas.findParaActualizar(id).orElseThrow(() -> Filtros.noEncontrado("La venta"));
+                Venta venta = ventas.findById(id).orElseThrow(() -> Filtros.noEncontrado("La venta"));
                 if (venta.isAnulada()) {
                     throw new ReglaNegocioException("La venta " + venta.getNumero() + " está anulada: no admite devoluciones.");
                 }
@@ -457,7 +456,7 @@ public class CajaController {
                 dev.setCodigo(String.format("DV-%05d", dev.getIdDevolucion()));
                 for (DevolucionDetalle dd : dev.getDetalles()) {
                     if (dd.getCantidadBuenEstado() > 0) {
-                        Producto p = productos.findParaActualizar(dd.getVentaDetalle().getProducto().getIdProducto()).orElseThrow();
+                        Producto p = productos.findById(dd.getVentaDetalle().getProducto().getIdProducto()).orElseThrow();
                         movimientos.save(MovimientoInventario.registrar(p, TipoMovimiento.ENTRADA_DEVOLUCION,
                                 dd.getCantidadBuenEstado(), cajero, dev.getCodigo(), "Devolución de " + venta.getNumero()));
                     }

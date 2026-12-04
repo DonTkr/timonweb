@@ -4,7 +4,7 @@ Sistema web para **Minimercado El Ancla** que lleva en un solo lugar el inventar
 
 Hecho con **Java 21, Spring Boot 4 (MVC), Thymeleaf, Bootstrap 5, Spring Data JPA y PostgreSQL**.
 
-En este proyecto se trabajan **controladores MVC que usan los repositorios JPA directamente, consultas JPQL con parámetros nombrados, bloqueos pesimistas para el stock, seguridad por roles con Spring Security y exportación a Excel, PDF y Word.**
+En este proyecto se trabajan **controladores MVC que usan los repositorios JPA directamente, consultas JPQL con parámetros nombrados, seguridad por roles con Spring Security y exportación a Excel, PDF y Word.**
 
 ## Interfaz
 
@@ -81,19 +81,6 @@ public interface CategoriaRepository extends JpaRepository<Categoria, Long> {
 
     @Query("select count(p) from Producto p where p.categoria.idCategoria = :idCategoria and p.activo = true")
     long contarProductosActivos(@Param("idCategoria") Long idCategoria);
-}
-```
-
-## Stock sin carreras: bloqueo pesimista
-
-Si dos cajas venden el último producto al mismo tiempo, la segunda espera a que la primera termine. Así el stock nunca queda negativo.
-
-```java
-public interface ProductoRepository extends JpaRepository<Producto, Long> {
-
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select p from Producto p where p.idProducto = :id")
-    Optional<Producto> findParaActualizar(@Param("id") Long id);
 }
 ```
 

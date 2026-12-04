@@ -2,9 +2,7 @@ package co.edu.uts.timonweb.repository;
 
 import co.edu.uts.timonweb.model.TurnoCaja;
 import co.edu.uts.timonweb.model.Venta;
-import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -22,11 +20,6 @@ public interface VentaRepository extends JpaRepository<Venta, Long> {
     List<Venta> findByTurnoOrderByFechaDesc(TurnoCaja turno);
 
     Optional<Venta> findByNumeroIgnoreCase(String numero);
-
-    /** Bloquea la venta mientras se registra una devolución o una anulación. */
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select v from Venta v where v.idVenta = :id")
-    Optional<Venta> findParaActualizar(@Param("id") Long id);
 
     /** Ventas de un rango [desde, hasta), incluidas las anuladas (los reportes las muestran marcadas). */
     @Query("select v from Venta v where v.fecha >= :desde and v.fecha < :hasta order by v.fecha desc")

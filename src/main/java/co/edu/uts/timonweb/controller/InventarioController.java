@@ -101,7 +101,7 @@ public class InventarioController {
         Usuario bodeguero = Filtros.usuarioActual(usuarios, auth);
         try {
             Compra c = tx.execute(estado -> {
-                Compra compra = compras.findParaActualizar(id).orElseThrow(() -> Filtros.noEncontrado("La orden"));
+                Compra compra = compras.findById(id).orElseThrow(() -> Filtros.noEncontrado("La orden"));
                 if (!compra.isPorRecibir()) {
                     throw new ReglaNegocioException("La orden " + compra.getCodigo() + " ya se recibió completa.");
                 }
@@ -110,7 +110,7 @@ public class InventarioController {
                     int cant = recibido.getOrDefault(d.getIdDetalle(), 0);
                     if (cant == 0) continue;
                     d.recibir(cant); // valida que no supere lo pendiente
-                    Producto p = productos.findParaActualizar(d.getProducto().getIdProducto()).orElseThrow();
+                    Producto p = productos.findById(d.getProducto().getIdProducto()).orElseThrow();
                     movimientos.save(MovimientoInventario.registrar(p, TipoMovimiento.ENTRADA_RECEPCION, cant,
                             bodeguero, compra.getCodigo(), "Recepción de " + compra.getProveedor().getNombre()));
                     unidades += cant;
@@ -160,7 +160,7 @@ public class InventarioController {
             boolean entrada = "entrada".equals(sentido);
             try {
                 MovimientoInventario m = tx.execute(estado -> {
-                    Producto p = productos.findParaActualizar(idProducto).filter(Producto::isActivo)
+                    Producto p = productos.findById(idProducto).filter(Producto::isActivo)
                             .orElseThrow(() -> new ReglaNegocioException("El producto no existe o está inactivo."));
                     String detalle = motivo.getEtiqueta() + (obs.isEmpty() ? "" : ": " + obs);
                     if (!entrada && cant > p.getStockActual()) {
@@ -240,12 +240,12 @@ public class InventarioController {
         Usuario responsable = Filtros.usuarioActual(usuarios, auth);
         ConteoFisico guardado = tx.execute(estado -> {
             ConteoFisico c = new ConteoFisico(cat, responsable, obs.isEmpty() ? null : obs);
-            List<Producto> bloqueados = new java.util.ArrayList<>();
+            List<Producto> contados = new java.util.ArrayList<>();
             for (Map.Entry<Long, Integer> e : contado.entrySet()) {
-                // Bloquea cada producto: el stock del sistema se toma justo en el momento de guardar.
-                Producto p = productos.findParaActualizar(e.getKey()).orElseThrow();
+                // El stock del sistema se toma justo en el momento de guardar.
+                Producto p = productos.findById(e.getKey()).orElseThrow();
                 c.agregar(new ConteoDetalle(p, p.getStockActual(), e.getValue()));
-                bloqueados.add(p);
+                contados.add(p);
             }
             c = conteos.save(c);
             c.setCodigo(String.format("CF-%05d", c.getIdConteo()));
@@ -253,7 +253,7 @@ public class InventarioController {
                 ConteoDetalle d = c.getDetalles().get(i);
                 int dif = d.getDiferencia();
                 if (dif != 0) {
-                    movimientos.save(MovimientoInventario.registrar(bloqueados.get(i),
+                    movimientos.save(MovimientoInventario.registrar(contados.get(i),
                             dif > 0 ? TipoMovimiento.CONTEO_ENTRADA : TipoMovimiento.CONTEO_SALIDA, dif,
                             responsable, c.getCodigo(), "Conteo físico de " + cat.getNombre()));
                 }

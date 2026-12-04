@@ -176,8 +176,8 @@ class CajaControllerTest {
         v.setNumero("V-000042");
         v.agregarLinea(new VentaDetalle(arroz, 3));
         v.pagar(new BigDecimal("10000"), null, null);
-        when(ventas.findParaActualizar(42L)).thenReturn(Optional.of(v));
-        when(productos.findParaActualizar(1L)).thenReturn(Optional.of(arroz));
+        when(ventas.findById(42L)).thenReturn(Optional.of(v));
+        when(productos.findById(1L)).thenReturn(Optional.of(arroz));
 
         mvc.perform(post("/admin/ventas/42/anular").with(csrf()).param("motivo", "Cobro duplicado por error"))
                 .andExpect(redirectedUrl("/caja/ventas/42"))
@@ -201,7 +201,7 @@ class CajaControllerTest {
         mvc.perform(post("/admin/ventas/42/anular").with(csrf()).param("motivo", " "))
                 .andExpect(flash().attribute("error", "Escribe el motivo de la anulación (entre 5 y 300 caracteres)."));
 
-        verify(ventas, never()).findParaActualizar(any());
+        verify(ventas, never()).findById(any());
         verify(movimientos, never()).save(any());
     }
 
@@ -212,7 +212,7 @@ class CajaControllerTest {
         mvc.perform(post("/admin/ventas/42/anular").with(csrf()).param("motivo", "Cobro duplicado"))
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isForbidden());
 
-        verify(ventas, never()).findParaActualizar(any());
+        verify(ventas, never()).findById(any());
     }
 
     // ---------- SDD-30 ----------

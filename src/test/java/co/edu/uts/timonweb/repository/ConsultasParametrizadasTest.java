@@ -69,7 +69,7 @@ class ConsultasParametrizadasTest {
                 assertThat(declarados).as("parámetros de %s", donde).containsAll(usados);
             }
         }
-        assertThat(revisadas).as("consultas @Query revisadas").isGreaterThanOrEqualTo(15);
+        assertThat(revisadas).as("consultas @Query revisadas").isGreaterThanOrEqualTo(12);
     }
 
     @Test

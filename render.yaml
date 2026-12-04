@@ -19,5 +19,5 @@ services:
         sync: false
       - key: APP_URL_BASE
         sync: false
-      - key: APP_ATAJOS_ACCESO
-        value: "false"
+      - key: APP_ATAJOS_ACCESO  # botones de acceso rápido en el login, para la demo
+        value: "true"

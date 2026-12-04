@@ -4,7 +4,7 @@
 <body>
 <main>
   <div class="encabezado-vista">
-    <p class="texto-suave" th:text="|Así va el minimercado hoy, ${#temporals.format(hoy, 'EEEE d ''de'' MMMM')}.|">Así va el minimercado hoy.</p>
+    <p class="texto-suave" th:text="|Así va la tienda hoy, ${#temporals.format(hoy, 'EEEE d ''de'' MMMM')}.|">Así va la tienda hoy.</p>
     <a th:href="@{/reportes}" class="btn btn-outline-tinta">Ver reportes</a>
   </div>
 

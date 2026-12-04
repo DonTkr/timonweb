@@ -37,7 +37,7 @@ import java.util.Set;
 @RequestMapping("/bodega/productos")
 public class ProductoController {
 
-    /** Tarifas de IVA vigentes en Colombia para productos de minimercado. */
+    /** Tarifas de IVA vigentes en Colombia para productos de consumo. */
     static final Set<BigDecimal> TARIFAS_IVA = Set.of(BigDecimal.ZERO, new BigDecimal("5"), new BigDecimal("19"));
 
     private final ProductoRepository productos;

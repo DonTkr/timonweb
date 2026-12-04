@@ -1,6 +1,6 @@
-# TimónWeb: inventario y punto de venta para un minimercado
+# TimónWeb: inventario y punto de venta para tiendas
 
-Sistema web para **Minimercado El Ancla** que lleva en un solo lugar el inventario, las compras a proveedores, la caja y los pedidos de los clientes. Cada compra, venta, devolución o ajuste queda registrada en el kardex, así que en todo momento se sabe qué hay en la estantería, qué se vendió y qué falta pedir.
+Sistema web de inventario y punto de venta que lleva en un solo lugar el inventario, las compras a proveedores, la caja y los pedidos de los clientes. Cada compra, venta, devolución o ajuste queda registrada en el kardex, así que en todo momento se sabe qué hay en la estantería, qué se vendió y qué falta pedir. Sirve para cualquier tienda; los datos de ejemplo son de un negocio inventado, **Minimercado El Ancla**.
 
 Hecho con **Java 21, Spring Boot 4 (MVC), Thymeleaf, Bootstrap 5, Spring Data JPA y PostgreSQL**.
 
